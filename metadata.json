@@ -1,0 +1,6 @@
+{
+  "name": "Sudoku",
+  "description": "每日专注一刻 · 纯本地离线数独游戏",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
