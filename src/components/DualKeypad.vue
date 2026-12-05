@@ -98,25 +98,31 @@ function getNormalButtonClass(n) {
 <template>
   <div class="grid grid-cols-2 gap-sm" role="group" aria-label="数字与笔记双键盘">
     <!-- Left 3x3: Confirm number keypad -->
-    <div class="bg-light-surface-container-low rounded-md p-xs border border-border-default">
+    <div class="bg-light-surface-container-low rounded-md p-xs border border-border-default flex flex-col gap-xs">
+      <div class="keypad-section-label px-xs pt-0.5 text-center font-label text-label-sm text-light-on-surface-variant">
+        填数
+      </div>
       <div id="numpad-normal" class="grid grid-cols-3 gap-xs" role="group" aria-label="填数键盘 1 到 9">
-        <button v-for="n in 9" :key="`normal-${n}`" type="button" :disabled="!isNormalEnabled(n)" :aria-label="`填入或高亮数字 ${n}`" class="aspect-square w-full flex items-center justify-center rounded-sm border transition-all duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" :class="getNormalButtonClass(n)" @click="handlePressNormal(n, $event)">
-          <span class="font-headline text-headline-md leading-none tabular-nums">{{ n }}</span>
+        <button v-for="n in 9" :key="`normal-${n}`" type="button" :disabled="!isNormalEnabled(n)" :aria-label="`填入或高亮数字 ${n}`" class="dual-keypad-btn aspect-square w-full flex items-center justify-center rounded-sm border transition-all duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" :class="getNormalButtonClass(n)" @click="handlePressNormal(n, $event)">
+          <span class="dual-keypad-digit font-headline text-headline-md leading-none tabular-nums">{{ n }}</span>
         </button>
       </div>
     </div>
 
     <!-- Right 3x3: Candidate note keypad -->
-    <div class="bg-light-surface-container-low rounded-md p-xs border border-border-default">
+    <div class="bg-light-surface-container-low rounded-md p-xs border border-border-default flex flex-col gap-xs">
+      <div class="keypad-section-label px-xs pt-0.5 text-center font-label text-label-sm text-light-on-surface-variant">
+        笔记
+      </div>
       <div id="numpad-notes" class="grid grid-cols-3 gap-xs" role="group" aria-label="笔记键盘 1 到 9">
-        <button v-for="n in 9" :key="`note-${n}`" type="button" :disabled="!isNoteEnabled(n)" :aria-label="`标记候选数字 ${n}`" :aria-pressed="hasNote(n)" class="aspect-square w-full flex items-center justify-center rounded-sm border transition-all duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" :class="[
+        <button v-for="n in 9" :key="`note-${n}`" type="button" :disabled="!isNoteEnabled(n)" :aria-label="`标记候选数字 ${n}`" :aria-pressed="hasNote(n)" class="dual-keypad-btn aspect-square w-full flex items-center justify-center rounded-sm border transition-all duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" :class="[
           !isNoteEnabled(n)
             ? 'bg-light-surface-container-lowest border-border-disabled text-light-outline/50 opacity-45 cursor-not-allowed'
             : hasNote(n)
               ? 'bg-accent-container/80 border-accent/60 text-on-accent-container active:scale-95'
               : 'bg-light-surface-container-lowest border-border-default text-on-accent-container keypad-note-hover active:bg-accent-container/40 active:scale-95',
         ]" @click="handlePressNote(n, $event)">
-          <span class="font-sudoku text-headline-md leading-none tabular-nums">{{ CIRCLED_DIGITS[n - 1] }}</span>
+          <span class="dual-keypad-digit font-sudoku text-headline-md leading-none tabular-nums">{{ CIRCLED_DIGITS[n - 1] }}</span>
         </button>
       </div>
     </div>

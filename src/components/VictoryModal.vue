@@ -40,13 +40,13 @@ const emit = defineEmits(['next', 'home']);
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center p-lg bg-light-on-surface/45 backdrop-blur-[2px]"
+      class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-light-on-surface/45 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="victory-title"
     >
       <div
-        class="w-full max-w-sm bg-light-surface-container-lowest rounded-xl p-xl border border-border-default shadow-modal flex flex-col items-center text-center gap-lg"
+        class="w-full max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto bg-light-surface-container-lowest rounded-xl p-lg sm:p-xl border border-border-default shadow-modal flex flex-col items-center text-center gap-md sm:gap-lg"
       >
       <div class="w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
         <AppIcon name="trophy" size-class="w-7 h-7" />

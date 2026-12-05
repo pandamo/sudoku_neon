@@ -94,6 +94,33 @@ const completedCount = computed(() => currentStarProgress.value.completedLevels.
 const isRandomUnlocked = computed(() => props.store.isRandomUnlocked(activeStar.value));
 const randomStats = computed(() => props.store.state.randomStats[activeStar.value]);
 
+const starSummaryList = computed(() => {
+  const list = [];
+  for (let star = 1; star <= 5; star++) {
+    const p = props.store.state.progress[star];
+    const done = p ? p.completedLevels.length : 0;
+    list.push({
+      star,
+      done,
+      pct: Math.round((done / 9) * 100),
+      unlocked: p ? p.unlockedLevel > 0 || done > 0 : star === 1,
+    });
+  }
+  return list;
+});
+
+const totalCompletedLevels = computed(() =>
+  starSummaryList.value.reduce((sum, item) => sum + item.done, 0)
+);
+
+const totalRandomCompleted = computed(() => {
+  let sum = 0;
+  for (let star = 1; star <= 5; star++) {
+    sum += props.store.state.randomStats[star]?.completed || 0;
+  }
+  return sum;
+});
+
 const levelItems = computed(() => {
   const star = activeStar.value;
   const p = currentStarProgress.value;
@@ -156,11 +183,11 @@ function handleRandomClick() {
 </script>
 
 <template>
-  <div class="min-h-[100dvh] w-full max-w-md mx-auto px-lg py-md flex flex-col justify-between gap-md">
+  <div class="home-shell">
     <!-- Top Header -->
     <header class="flex items-center justify-between gap-md">
       <div class="flex flex-col gap-xs">
-        <h1 class="font-display text-display-lg-mobile text-light-on-surface leading-none">数独</h1>
+        <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface leading-none">数独</h1>
         <p class="font-body text-body-md text-light-on-surface-variant">每日专注一刻</p>
       </div>
 
@@ -169,12 +196,10 @@ function handleRandomClick() {
       </button>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 flex flex-col justify-start gap-md">
-
-
+    <!-- Main Content (Single-column on mobile portrait, 2-column on foldable/landscape/tablet/desktop) -->
+    <main class="home-grid">
       <!-- Continue Current / Next Recommended Game Card -->
-      <article class="bg-light-surface-container-lowest rounded-xl p-md border border-border-default shadow-card flex flex-col gap-sm">
+      <article class="home-hero bg-light-surface-container-lowest rounded-xl p-md lg:p-lg border border-border-default shadow-card flex flex-col gap-sm lg:gap-md">
         <div class="flex flex-col gap-xs">
           <span role="status" class="self-start inline-flex items-center px-md py-xs rounded-full bg-light-primary-container text-light-on-primary-container">
             <span class="font-label text-label-sm">{{ heroInfo.badge }}</span>
@@ -186,16 +211,21 @@ function handleRandomClick() {
             </span>
             <span v-if="heroInfo.suffix">{{ heroInfo.suffix }}</span>
           </h2>
-          <div v-if="heroInfo.hasActive" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums flex items-center gap-xs">
-            <span class="inline-flex items-center gap-1" title="用时" aria-label="用时">
-              <AppIcon name="timer" size-class="w-4 h-4 text-light-on-surface-variant" />
-              <span>{{ heroInfo.time }}</span>
-            </span>
-            <span class="opacity-40">·</span>
-            <span class="inline-flex items-center gap-1" title="进度" aria-label="进度">
-              <AppIcon name="chart-pie" size-class="w-4 h-4 text-light-on-surface-variant" />
-              <span>{{ heroInfo.progress }}%</span>
-            </span>
+          <div v-if="heroInfo.hasActive" class="flex flex-col gap-xs">
+            <div class="font-mono text-mono-md text-light-on-surface-variant tabular-nums flex items-center gap-xs">
+              <span class="inline-flex items-center gap-1" title="用时" aria-label="用时">
+                <AppIcon name="timer" size-class="w-4 h-4 text-light-on-surface-variant" />
+                <span>{{ heroInfo.time }}</span>
+              </span>
+              <span class="opacity-40">·</span>
+              <span class="inline-flex items-center gap-1" title="进度" aria-label="进度">
+                <AppIcon name="chart-pie" size-class="w-4 h-4 text-light-on-surface-variant" />
+                <span>{{ heroInfo.progress }}%</span>
+              </span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden" aria-hidden="true">
+              <div class="h-full rounded-full bg-light-primary transition-all duration-mode-switch" :style="{ width: `${heroInfo.progress}%` }" />
+            </div>
           </div>
           <p v-else class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
             {{ heroInfo.meta }}
@@ -211,9 +241,12 @@ function handleRandomClick() {
       </article>
 
       <!-- Level Selection Section -->
-      <section aria-label="关卡选择" class="bg-light-surface-container-lowest rounded-xl p-md border border-border-default shadow-card flex flex-col gap-md">
+      <section aria-label="关卡选择" class="home-levels bg-light-surface-container-lowest rounded-xl p-md lg:p-lg border border-border-default shadow-card flex flex-col gap-md">
         <div class="flex items-center justify-between gap-sm">
           <h2 class="font-title text-title-md text-light-on-surface">关卡模式</h2>
+          <span class="font-mono text-mono-xs text-light-on-surface-variant tabular-nums">
+            {{ completedCount }} / 9
+          </span>
         </div>
 
         <!-- Star Difficulty Tabs -->
@@ -223,14 +256,14 @@ function handleRandomClick() {
             : 'text-light-on-surface-variant hover:text-light-on-surface'
             " @click="activeStar = star">
             <span class="font-label text-label-sm inline-flex items-center justify-center">
-              <AppIcon v-for="s in star" :key="s" name="star" size-class="w-2 h-4" />
+              <AppIcon v-for="s in star" :key="s" name="star" size-class="w-2 h-4 sm:w-2.5" />
             </span>
           </button>
         </div>
 
         <!-- 3x3 Level Grid -->
-        <div id="level-grid" class="grid grid-cols-3 gap-sm" role="list" aria-label="关卡列表">
-          <button v-for="item in levelItems" :key="item.level" type="button" role="listitem" :disabled="!item.isUnlocked" :aria-label="`第 ${item.level} 关，${item.subText}`" class="flex flex-col items-center justify-center py-sm rounded-md transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="item.isInProgress
+        <div id="level-grid" class="grid grid-cols-3 gap-sm lg:gap-md" role="list" aria-label="关卡列表">
+          <button v-for="item in levelItems" :key="item.level" type="button" role="listitem" :disabled="!item.isUnlocked" :aria-label="`第 ${item.level} 关，${item.subText}`" class="flex flex-col items-center justify-center py-sm lg:py-md rounded-md transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="item.isInProgress
             ? 'bg-light-primary-container border border-light-primary text-light-on-primary-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-primary'
             : item.isUnlocked
               ? 'bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-outline'
@@ -270,8 +303,41 @@ function handleRandomClick() {
           </template>
         </p>
       </section>
+
+      <!-- Overall Mastery Summary (Foldable / Tablet / Desktop wide screens) -->
+      <section aria-label="通关总览" class="home-summary-card bg-light-surface-container-lowest rounded-xl p-md lg:p-lg border border-border-default shadow-card flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 class="font-title text-title-md text-light-on-surface">通关总览</h2>
+          <span class="font-mono text-mono-xs text-light-on-surface-variant tabular-nums">
+            {{ totalCompletedLevels }} / 45 关
+            <template v-if="totalRandomCompleted > 0"> · 随机 {{ totalRandomCompleted }} 局</template>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <button
+            v-for="item in starSummaryList"
+            :key="`summary-star-${item.star}`"
+            type="button"
+            class="w-full flex items-center gap-sm py-1 px-xs rounded-sm transition-colors duration-tap-feedback text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline"
+            :class="activeStar === item.star ? 'bg-light-surface-container-low' : 'hover:bg-light-surface-container-low/60'"
+            @click="activeStar = item.star"
+          >
+            <span class="w-16 inline-flex items-center gap-0.5 text-light-on-surface-variant shrink-0">
+              <AppIcon v-for="s in item.star" :key="s" name="star" size-class="w-2.5 h-2.5" />
+            </span>
+            <span class="flex-1 h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+              <span class="block h-full rounded-full bg-light-primary transition-all duration-mode-switch" :style="{ width: `${item.pct}%` }" />
+            </span>
+            <span class="w-9 text-right font-mono text-mono-xs text-light-on-surface-variant tabular-nums shrink-0">
+              {{ item.done }}/9
+            </span>
+          </button>
+        </div>
+      </section>
+
       <!-- Account / Cloud Sync Bar -->
-      <section v-if="authStore" aria-label="账号与云存档" class="flex flex-col gap-lg mt-lg">
+      <section v-if="authStore" aria-label="账号与云存档" class="home-account flex flex-col gap-md mt-lg">
         <div v-if="authUser" class="bg-light-surface-container-lowest rounded-full px-md py-xs border border-border-default shadow-sm flex items-center justify-between gap-sm">
           <div class="flex items-center gap-sm min-w-0">
             <img v-if="authUser.avatar_url && !avatarLoadError" :src="authUser.avatar_url" :alt="authUser.name || '用户头像'" class="w-8 h-8 rounded-full object-cover border border-border-default shrink-0" referrerpolicy="no-referrer" @error="avatarLoadError = true" />

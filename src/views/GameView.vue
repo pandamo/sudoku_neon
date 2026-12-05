@@ -508,11 +508,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="min-h-[100dvh] w-full max-w-md mx-auto px-sm py-sm flex flex-col justify-between gap-sm">
-    <!-- Minimal Top HUD -->
-    <header class="flex items-center justify-between gap-sm pt-xs">
+  <div class="game-shell">
+    <!-- Portrait Top HUD (Mobile & Foldable/Tablet Portrait) -->
+    <header class="game-top-hud">
       <span role="status" class="inline-flex items-center px-md py-xs rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface-variant">
-        <span class="font-label text-label-sm inline-flex items-center gap-1">
+        <span class="font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap">
           <span>{{ hudInfo.prefix }}</span>
           <span class="inline-flex items-center gap-0.5">
             <AppIcon v-for="s in hudInfo.star" :key="s" name="star" size-class="w-3 h-3" />
@@ -529,18 +529,109 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <!-- Primary Focal Point: Elevated 9x9 Sudoku Board -->
-    <main class="flex-1 flex flex-col justify-center items-center min-h-0">
-      <SudokuBoard v-if="values.length" class="w-full max-w-[min(100%,calc(100dvh-290px))]" :givens="game ? game.givens : values" :values="values" :notes="notes" :selected="selected" :active-highlight-digit="activeHighlightDigit" :error-cells="errorCells" @select-cell="handleSelectCell" />
-    </main>
+    <!-- Adaptive Workspace: Vertical Stack on Portrait, Left-Board / Right-Controls Split on Landscape, Foldables & Desktop -->
+    <div class="game-workspace">
+      <!-- Primary Focal Point: Elevated 9x9 Sudoku Board -->
+      <main class="game-board-stage">
+        <SudokuBoard
+          v-if="values.length"
+          class="game-board-frame"
+          :givens="game ? game.givens : values"
+          :values="values"
+          :notes="notes"
+          :selected="selected"
+          :active-highlight-digit="activeHighlightDigit"
+          :error-cells="errorCells"
+          @select-cell="handleSelectCell"
+        />
+      </main>
 
-    <!-- Floating Modular Control Dock -->
-    <section aria-label="操作控制区" class="bg-light-surface-container-lowest mb-5 rounded-xl p-sm border border-border-default shadow-card flex flex-col gap-sm">
-      <DualKeypad :remaining-counts="remainingCounts" :valid-candidates="validCandidatesForSelected" :selected-cell-notes="selectedCellNotes" :selected-cell-value="selectedCellValue" :is-editable-selected="isEditableSelected" :active-highlight-digit="activeHighlightDigit" @press-normal="handlePressNormal" @press-note="handlePressNote" />
+      <!-- Adaptive Right / Bottom Control Column -->
+      <aside class="game-controls-panel">
+        <!-- Side HUD for Landscape, Dual-Pane Foldable & Desktop -->
+        <header class="game-side-hud">
+          <span role="status" class="inline-flex items-center px-md py-xs rounded-full bg-light-surface-container-lowest border border-border-default text-light-on-surface-variant shadow-sm min-w-0">
+            <span class="font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap truncate">
+              <span>{{ hudInfo.prefix }}</span>
+              <span class="inline-flex items-center gap-0.5 shrink-0">
+                <AppIcon v-for="s in hudInfo.star" :key="`side-${s}`" name="star" size-class="w-3 h-3" />
+              </span>
+              <span v-if="hudInfo.suffix">{{ hudInfo.suffix }}</span>
+            </span>
+          </span>
 
-      <GameToolbar :can-undo="undoStack.length > 0" :can-redo="redoStack.length > 0" :check-state="checkState" @undo="handleUndo" @redo="handleRedo" @hint="handleHint" @check="handleCheckErrors" @settings="emit('open-settings')" @home="handleGoHome" />
-    </section>
+          <div class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm shrink-0">
+            <AppIcon name="timer" size-class="w-3.5 h-3.5 text-light-on-surface-variant" />
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">
+              {{ formatTime(secondsElapsed) }}
+            </span>
+          </div>
+        </header>
 
-    <VictoryModal :open="victoryOpen" :mode="victoryMeta.mode" :star="victoryMeta.star" :level="victoryMeta.level" :elapsed-seconds="victoryMeta.elapsedSeconds" :result="victoryMeta.result" :loading-next="isStartingNext" @next="handleVictoryNext" @home="handleVictoryHome" />
+        <!-- Floating Modular Control Dock -->
+        <section aria-label="操作控制区" class="game-dock-card bg-light-surface-container-lowest rounded-xl p-sm lg:p-md border border-border-default shadow-card flex flex-col gap-sm">
+          <DualKeypad
+            :remaining-counts="remainingCounts"
+            :valid-candidates="validCandidatesForSelected"
+            :selected-cell-notes="selectedCellNotes"
+            :selected-cell-value="selectedCellValue"
+            :is-editable-selected="isEditableSelected"
+            :active-highlight-digit="activeHighlightDigit"
+            @press-normal="handlePressNormal"
+            @press-note="handlePressNote"
+          />
+
+          <GameToolbar
+            :can-undo="undoStack.length > 0"
+            :can-redo="redoStack.length > 0"
+            :check-state="checkState"
+            @undo="handleUndo"
+            @redo="handleRedo"
+            @hint="handleHint"
+            @check="handleCheckErrors"
+            @settings="emit('open-settings')"
+            @home="handleGoHome"
+          />
+        </section>
+
+        <!-- Quiet Desktop Keyboard Shortcut Guide -->
+        <div class="game-shortcuts-card rounded-xl px-md py-sm bg-light-surface-container-low/80 border border-border-default text-light-on-surface-variant">
+          <div class="grid grid-cols-2 gap-x-md gap-y-1 font-body text-label-sm">
+            <div class="flex items-center justify-between gap-xs">
+              <span>填数 / 高亮</span>
+              <kbd class="font-mono text-mono-xs text-light-on-surface">1–9</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-xs">
+              <span>候选笔记</span>
+              <kbd class="font-mono text-mono-xs text-light-on-surface">Shift+1–9</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-xs">
+              <span>移动格位</span>
+              <kbd class="font-mono text-mono-xs text-light-on-surface">↑ ↓ ← →</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-xs">
+              <span>清除格子</span>
+              <kbd class="font-mono text-mono-xs text-light-on-surface">Del / 0</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-xs col-span-2 pt-0.5 border-t border-border-divider">
+              <span>撤销 / 重做</span>
+              <kbd class="font-mono text-mono-xs text-light-on-surface">Ctrl+Z / Ctrl+Y</kbd>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <VictoryModal
+      :open="victoryOpen"
+      :mode="victoryMeta.mode"
+      :star="victoryMeta.star"
+      :level="victoryMeta.level"
+      :elapsed-seconds="victoryMeta.elapsedSeconds"
+      :result="victoryMeta.result"
+      :loading-next="isStartingNext"
+      @next="handleVictoryNext"
+      @home="handleVictoryHome"
+    />
   </div>
 </template>

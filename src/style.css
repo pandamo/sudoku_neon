@@ -145,22 +145,22 @@
 
 .cell-note-digit {
   font-family: 'GoogleSansFlex-number', system-ui, sans-serif;
-  font-size: clamp(10px, 2.2cqi, 12px);
+  font-size: clamp(9px, 2.2cqi, 15px);
   opacity: .7;
 }
 
 .cell-note-digit-active {
-  font-size: clamp(13px, 3cqi, 19px);
+  font-size: clamp(12px, 3cqi, 22px);
   opacity: 1;
 }
 
 .cell-confirmed-digit {
   font-family: 'GoogleSansFlex-number', system-ui, sans-serif;
-  font-size: clamp(18px, 5.2cqi, 28px);
+  font-size: clamp(18px, 5.4cqi, 36px);
 }
 
 .cell-note-grid {
-  padding: 0.4vw;
+  padding: clamp(1px, 0.4cqi, 3px);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -170,6 +170,383 @@
 
   .keypad-note-hover:hover {
     background-color: color-mix(in srgb, var(--color-accent-container) 40%, transparent);
+  }
+}
+
+/* ==================== Multi-Device Responsive Layouts ==================== */
+
+/* Safe-area aware page shell */
+.app-safe-pad {
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+/* --- HomeView Layout --- */
+.home-shell {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.home-summary-card {
+  display: none;
+}
+
+/* Foldable inner screen, tablet, mobile landscape & desktop: 2-column Home layout */
+@media (min-width: 720px), (orientation: landscape) and (min-width: 600px) {
+  .home-shell {
+    max-width: 64rem;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    gap: 16px;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.92fr) minmax(320px, 1.25fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 16px;
+    align-items: start;
+    flex: 0 1 auto;
+  }
+
+  .home-hero {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .home-summary-card {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .home-account {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 0 !important;
+  }
+
+  .home-levels {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+/* Show overall mastery progress summary on tall foldable/tablet/desktop screens */
+@media (min-width: 720px) and (min-height: 580px) {
+  .home-summary-card {
+    display: flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-shell {
+    padding: 32px;
+    gap: 24px;
+  }
+
+  .home-grid {
+    grid-template-columns: minmax(320px, 0.9fr) minmax(440px, 1.25fr);
+    gap: 24px;
+  }
+}
+
+/* Compact mobile landscape Home adjustments */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
+  .home-shell {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .home-grid {
+    gap: 12px;
+  }
+}
+
+/* --- GameView Layout --- */
+/* Default: Mobile Portrait vertical stack */
+.game-shell {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-top-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.game-side-hud {
+  display: none;
+}
+
+.game-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-board-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-board-frame {
+  width: 100%;
+  max-width: min(100%, calc(100dvh - 290px));
+}
+
+.game-controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.game-shortcuts-card {
+  display: none;
+}
+
+.keypad-section-label {
+  display: none;
+}
+
+.toolbar-btn-label {
+  display: none;
+}
+
+/* Foldable portrait & tablet portrait (e.g. Z Fold 712x840, iPad 768x1024): wider vertical stage */
+@media (min-width: 640px) and (orientation: portrait) and (min-height: 680px) {
+  .game-shell {
+    max-width: 42rem;
+    padding: 16px 24px 20px;
+    gap: 14px;
+  }
+
+  .game-board-frame {
+    max-width: min(100%, calc(100dvh - 330px), 580px);
+  }
+
+  .game-controls-panel {
+    width: 100%;
+    max-width: 36rem;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 8px;
+  }
+
+  .keypad-section-label {
+    display: block;
+  }
+}
+
+/* Split Landscape / Wide Foldable / Tablet Landscape / Desktop PC */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
+  .game-shell {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-width: 72rem;
+    overflow: hidden;
+    justify-content: center;
+    padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    gap: 0;
+  }
+
+  .game-top-hud {
+    display: none;
+  }
+
+  .game-side-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .game-workspace {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .game-board-stage {
+    flex: 0 1 auto;
+    width: auto;
+    height: 100%;
+  }
+
+  .game-board-frame {
+    width: min(calc(100dvh - 40px), calc(100vw - 380px), 660px);
+    max-width: 100%;
+  }
+
+  .game-controls-panel {
+    width: clamp(290px, 34vw, 396px);
+    max-height: 100%;
+    margin-bottom: 0;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .keypad-section-label {
+    display: block;
+  }
+}
+
+/* Desktop spacious mode (PC monitors & laptops) */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .game-shell {
+    padding: 24px 32px;
+  }
+
+  .game-workspace {
+    gap: 32px;
+  }
+
+  .game-board-frame {
+    width: min(calc(100dvh - 64px), calc(100vw - 472px), 680px);
+  }
+
+  .game-controls-panel {
+    width: 392px;
+    gap: 14px;
+  }
+
+  .game-shortcuts-card {
+    display: block;
+  }
+
+  .toolbar-btn-label {
+    display: inline;
+  }
+}
+
+/* Mobile landscape compact mode (short viewport heights like 360px-540px) */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+  .game-shell {
+    padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .game-workspace {
+    gap: 12px;
+  }
+
+  .game-board-frame {
+    width: min(calc(100dvh - 14px), calc(100vw - 290px), 500px);
+  }
+
+  .game-controls-panel {
+    width: clamp(252px, 42vw, 344px);
+    height: min(calc(100dvh - 14px), 360px);
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .game-dock-card {
+    padding: 6px !important;
+    gap: 6px !important;
+  }
+
+  .keypad-section-label {
+    display: none;
+  }
+
+  .toolbar-btn-label {
+    display: none;
+  }
+
+  .game-shortcuts-card {
+    display: none;
+  }
+}
+
+/* Dual-pane foldable hinge support (Chromium Viewport Segments API) */
+@media (horizontal-viewport-segments: 2) {
+  .game-shell,
+  .home-shell {
+    max-width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .game-workspace {
+    display: grid;
+    grid-template-columns: calc(env(viewport-segment-width 0 0) - 16px) calc(env(viewport-segment-width 1 0) - 16px);
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+    align-items: center;
+    justify-items: center;
+  }
+
+  .game-board-frame {
+    width: min(calc(100dvh - 36px), calc(env(viewport-segment-width 0 0) - 36px), 620px);
+  }
+
+  .game-controls-panel {
+    width: min(calc(env(viewport-segment-width 1 0) - 36px), 400px);
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: calc(env(viewport-segment-width 0 0) - 16px) calc(env(viewport-segment-width 1 0) - 16px);
+    grid-template-rows: auto auto 1fr;
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+    row-gap: 16px;
+    align-items: start;
+  }
+}
+
+/* Compact keypad sizing for very short landscape phones */
+@media (orientation: landscape) and (max-height: 430px) and (min-width: 560px) {
+  .dual-keypad-btn {
+    aspect-ratio: auto !important;
+    min-height: 36px;
+    height: clamp(36px, 11.5dvh, 48px);
+  }
+
+  .dual-keypad-digit {
+    font-size: 18px !important;
+    line-height: 1 !important;
+  }
+
+  .game-toolbar-btn {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
   }
 }
 

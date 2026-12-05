@@ -32,8 +32,8 @@ const presets = [
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-lg bg-light-on-surface/40 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="settings-title" @click.self="emit('close')">
-      <div class="w-full max-w-sm bg-light-surface-container-lowest rounded-xl p-lg border border-border-default shadow-modal flex flex-col gap-lg">
+    <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-light-on-surface/40 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="settings-title" @click.self="emit('close')">
+      <div class="w-full max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto bg-light-surface-container-lowest rounded-xl p-lg border border-border-default shadow-modal flex flex-col gap-md sm:gap-lg">
         <header class="flex items-center justify-between">
           <div class="flex flex-col gap-0.5">
             <h2 id="settings-title" class="font-title text-title-md text-light-on-surface">界面样式设置</h2>
