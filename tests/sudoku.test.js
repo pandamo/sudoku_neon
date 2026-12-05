@@ -431,4 +431,120 @@ describe('Auth & cloud save synchronization', () => {
     expect(postCount).toBe(1);
     expect(store.state.activeGame.elapsedSeconds).toBe(15);
   });
+
+  it('does not bump updatedAt on timer persist and pulls newer cloud save on foreground resume', async () => {
+    const storage = createMemoryStorage();
+    const store = createGameStore(storage);
+    store.startFixedLevel(1, 1);
+    const initialUpdatedAt = store.getLocalUpdatedAt();
+
+    // Timer persist should save elapsedSeconds without bumping updatedAt
+    store.updateActiveElapsedSeconds(99, { persistNow: true });
+    expect(store.state.activeGame.elapsedSeconds).toBe(99);
+    expect(store.getLocalUpdatedAt()).toBe(initialUpdatedAt);
+
+    // Simulate newer cloud progress from another device
+    const cloudStore = createGameStore(createMemoryStorage());
+    cloudStore.startFixedLevel(1, 1);
+    cloudStore.completeActiveGame(45);
+    cloudStore.startFixedLevel(1, 2);
+    const cloudPayload = cloudStore.exportCloudPayload();
+    const newerCloudTs = initialUpdatedAt + 60000;
+    cloudPayload.puzzle.updatedAt = newerCloudTs;
+    cloudPayload.puzzle.activeGame.updatedAt = newerCloudTs;
+
+    let cloudPullCount = 0;
+    storage.setItem(TOKEN_STORAGE_KEY, 'tok_resume');
+    const mockFetch = async (url, init = {}) => {
+      if (url.endsWith('/api/auth/me')) {
+        return { ok: true, status: 200, json: async () => ({ id: 5, name: 'Eve' }) };
+      }
+      if (url.endsWith('/api/saves') && (!init.method || init.method === 'GET')) {
+        cloudPullCount++;
+        return {
+          ok: true,
+          status: 200,
+          json: async () =>
+            cloudPullCount === 1
+              ? []
+              : [{ id: 101, puzzle: cloudPayload.puzzle, updated_at: newerCloudTs }],
+        };
+      }
+      if (url.endsWith('/api/saves') && init.method === 'POST') {
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: false, status: 404 };
+    };
+
+    const auth = createAuthStore({ storage, fetch: mockFetch, gameStore: store });
+    await auth.initAuthAndSync();
+
+    const pulled = await auth.pullLatestFromCloud({ force: true });
+    expect(pulled).toBe(true);
+    expect(store.state.activeGame.level).toBe(2);
+    expect(store.getLocalUpdatedAt()).toBe(newerCloudTs);
+  });
+
+  it('calibrates skewed client clock from HTTP Date header and prioritizes server updated_at', async () => {
+    const storage = createMemoryStorage();
+    const store = createGameStore(storage);
+    store.startFixedLevel(1, 1);
+    // Simulate tampered future local timestamp (+10 days ahead)
+    const realNow = Date.now();
+    const tamperedFuture = realNow + 10 * 24 * 3600 * 1000;
+    store.state.updatedAt = tamperedFuture;
+    store.state.activeGame.updatedAt = tamperedFuture;
+
+    const cloudStore = createGameStore(createMemoryStorage());
+    cloudStore.startFixedLevel(1, 1);
+    cloudStore.completeActiveGame(40);
+    cloudStore.startFixedLevel(1, 2);
+    const cloudPayload = cloudStore.exportCloudPayload();
+    // Server timestamp is current real time, while puzzle JSON had a tampered date
+    const serverSavedSec = Math.floor(realNow / 1000);
+    cloudPayload.puzzle.updatedAt = tamperedFuture + 999999;
+
+    storage.setItem(TOKEN_STORAGE_KEY, 'tok_clock');
+    const mockHeaders = new Headers({ Date: new Date(realNow).toUTCString() });
+    const mockFetch = async (url, init = {}) => {
+      if (url.endsWith('/api/auth/me')) {
+        return {
+          ok: true,
+          status: 200,
+          headers: mockHeaders,
+          json: async () => ({ id: 6, name: 'Frank' }),
+        };
+      }
+      if (url.endsWith('/api/saves') && (!init.method || init.method === 'GET')) {
+        return {
+          ok: true,
+          status: 200,
+          headers: mockHeaders,
+          json: async () => [{ id: 102, puzzle: cloudPayload.puzzle, updated_at: serverSavedSec }],
+        };
+      }
+      if (url.endsWith('/api/saves') && init.method === 'POST') {
+        return {
+          ok: true,
+          status: 200,
+          headers: mockHeaders,
+          json: async () => ({ id: 102, updated_at: serverSavedSec + 5 }),
+        };
+      }
+      return { ok: false, status: 404, headers: mockHeaders };
+    };
+
+    const auth = createAuthStore({ storage, fetch: mockFetch, gameStore: store });
+    await auth.initAuthAndSync();
+
+    // Tampered local future timestamp should NOT block adopting server's save
+    expect(store.state.activeGame.level).toBe(2);
+    expect(store.getLocalUpdatedAt()).toBe(serverSavedSec * 1000);
+
+    // Subsequent save acknowledges authoritative server updated_at from POST response
+    const active = store.state.activeGame;
+    store.saveActiveGameState(active.values, active.notes, 20);
+    await auth.flushCloudSave();
+    expect(store.getLocalUpdatedAt()).toBe((serverSavedSec + 5) * 1000);
+  });
 });

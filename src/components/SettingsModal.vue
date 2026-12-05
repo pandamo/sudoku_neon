@@ -24,7 +24,7 @@ const emit = defineEmits(['close', 'update:hueRotate', 'restart', 'logout']);
 
 const presets = [
   { label: '暖棕', deg: 0 },
-  { label: '翠绿', deg: 110 },
+  { label: '雅绿', deg: 90 },
   { label: '海蓝', deg: 195 },
   { label: '靛紫', deg: 265 },
 ];
@@ -56,7 +56,7 @@ const presets = [
                 ? 'opacity-100 ring-2 ring-light-primary ring-offset-2'
                 : 'opacity-50 hover:opacity-80'
                 " :style="{
-                  backgroundColor: `hsl(${32 + preset.deg}, 95%, 44%)`,
+                  backgroundColor: `hsl(${16 + preset.deg}, 29%, 53%)`,
                 }" />
             </button>
           </div>
@@ -67,7 +67,7 @@ const presets = [
           <div class="flex items-center justify-between text-label-sm text-light-on-surface-variant">
             <span>自由调色</span>
           </div>
-          <input type="range" min="0" max="360" step="1" :value="hueRotate" aria-label="界面色调角度" class="w-full accent-light-primary cursor-pointer" @input="emit('update:hueRotate', Number($event.target.value))" />
+          <input type="range" min="0" max="265" step="1" :value="Math.min(265, Math.max(0, hueRotate))" aria-label="界面色调角度" class="w-full accent-light-primary cursor-pointer" @input="emit('update:hueRotate', Number($event.target.value))" />
         </section>
 
         <!-- In-Game Actions -->
@@ -80,12 +80,7 @@ const presets = [
 
         <!-- Account Actions -->
         <section v-if="user" class="flex flex-col gap-sm">
-          <button
-            id="btn-settings-logout"
-            type="button"
-            class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback"
-            @click="emit('logout')"
-          >
+          <button id="btn-settings-logout" type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback" @click="emit('logout')">
             <AppIcon name="logout" size-class="w-4 h-4" />
             <span class="font-label text-label-lg">退出登录</span>
           </button>

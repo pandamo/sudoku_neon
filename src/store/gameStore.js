@@ -262,6 +262,23 @@ export function createGameStore(customStorage = null) {
   let mutationHandler = null;
   let huePersistTimer = null;
   let randomStartSeq = 0;
+  let serverClockOffsetMs = 0;
+  let clockCalibrated = false;
+
+  function calibrateServerClock(serverTimeMs) {
+    if (!Number.isFinite(serverTimeMs) || serverTimeMs <= 0) return;
+    const diff = serverTimeMs - Date.now();
+    serverClockOffsetMs = Math.abs(diff) >= 2000 ? diff : 0;
+    clockCalibrated = true;
+  }
+
+  function getTrustedNowMs() {
+    return Date.now() + serverClockOffsetMs;
+  }
+
+  function isClockCalibrated() {
+    return clockCalibrated;
+  }
 
   function setMutationHandler(fn) {
     mutationHandler = typeof fn === 'function' ? fn : null;
@@ -289,7 +306,7 @@ export function createGameStore(customStorage = null) {
   function setHueRotate(deg) {
     const normalized = ((Number(deg) || 0) % 360 + 360) % 360;
     state.settings.hueRotate = normalized;
-    state.updatedAt = Date.now();
+    state.updatedAt = getTrustedNowMs();
     if (huePersistTimer !== null) {
       clearTimeout(huePersistTimer);
     }
@@ -321,7 +338,7 @@ export function createGameStore(customStorage = null) {
     const data = getFixedLevel(star, level);
     if (!data) return null;
 
-    const now = Date.now();
+    const now = getTrustedNowMs();
     state.activeGame = {
       id: generateGameId(),
       mode: 'level',
@@ -350,7 +367,7 @@ export function createGameStore(customStorage = null) {
     const reqSeq = ++randomStartSeq;
     const data = await consumeOrGeneratePuzzle(star);
     if (reqSeq !== randomStartSeq || !data) return null;
-    const now = Date.now();
+    const now = getTrustedNowMs();
     state.activeGame = {
       id: generateGameId(),
       mode: 'random',
@@ -373,7 +390,7 @@ export function createGameStore(customStorage = null) {
 
   function restartActiveGame() {
     if (!state.activeGame) return null;
-    const now = Date.now();
+    const now = getTrustedNowMs();
     state.activeGame.values = cloneBoard(state.activeGame.givens);
     state.activeGame.notes = createEmptyNotes();
     state.activeGame.elapsedSeconds = 0;
@@ -390,21 +407,20 @@ export function createGameStore(customStorage = null) {
     if (state.activeGame.elapsedSeconds === nextSec && !persistNow) return;
     state.activeGame.elapsedSeconds = nextSec;
     if (persistNow) {
-      const now = Date.now();
-      state.activeGame.updatedAt = now;
-      state.updatedAt = now;
       persist();
     }
   }
 
   function saveActiveGameState(values, notes, elapsedSeconds, { syncCloud = true } = {}) {
     if (!state.activeGame) return;
-    const now = Date.now();
     state.activeGame.values = cloneBoard(values);
     state.activeGame.notes = notes.map((row) => row.map((cell) => [...cell]));
     state.activeGame.elapsedSeconds = Math.max(0, Math.floor(elapsedSeconds));
-    state.activeGame.updatedAt = now;
-    state.updatedAt = now;
+    if (syncCloud) {
+      const now = getTrustedNowMs();
+      state.activeGame.updatedAt = now;
+      state.updatedAt = now;
+    }
     persist();
     if (syncCloud) {
       notifyMutation(false);
@@ -457,7 +473,7 @@ export function createGameStore(customStorage = null) {
     }
 
     state.activeGame = null;
-    state.updatedAt = Date.now();
+    state.updatedAt = getTrustedNowMs();
     persist();
     notifyMutation(true);
     return { isNewBest, unlockedRandom, unlockedNextStar };
@@ -502,7 +518,7 @@ export function createGameStore(customStorage = null) {
 
   function exportCloudPayload() {
     const g = state.activeGame;
-    const updatedAt = getLocalUpdatedAt() || Date.now();
+    const updatedAt = getLocalUpdatedAt() || getTrustedNowMs();
     return {
       puzzle: {
         version: 1,
@@ -518,13 +534,28 @@ export function createGameStore(customStorage = null) {
     };
   }
 
+  function acknowledgeCloudSync(serverSavedMs, sentUpdatedAt) {
+    if (!Number.isFinite(serverSavedMs) || serverSavedMs <= 0) return;
+    if (getLocalUpdatedAt() > sentUpdatedAt) return;
+    state.updatedAt = serverSavedMs;
+    if (state.activeGame) {
+      state.activeGame.updatedAt = serverSavedMs;
+    }
+    persist();
+  }
+
   function applyCloudState(rawSnapshot, cloudUpdatedAt = 0) {
     const merged = mergeLoadedState(rawSnapshot);
+    const authoritativeUpdatedAt =
+      Number(cloudUpdatedAt) > 0 ? Number(cloudUpdatedAt) : merged.updatedAt || 0;
     state.settings = merged.settings;
     state.progress = merged.progress;
     state.randomStats = merged.randomStats;
     state.activeGame = merged.activeGame;
-    state.updatedAt = Math.max(Number(cloudUpdatedAt) || 0, merged.updatedAt || 0);
+    if (state.activeGame && authoritativeUpdatedAt > 0) {
+      state.activeGame.updatedAt = authoritativeUpdatedAt;
+    }
+    state.updatedAt = authoritativeUpdatedAt;
     cloudAppliedCount.value += 1;
     persist();
   }
@@ -549,6 +580,10 @@ export function createGameStore(customStorage = null) {
     getDefaultSelectedStar,
     getLocalUpdatedAt,
     hasAnyLocalData,
+    calibrateServerClock,
+    getTrustedNowMs,
+    isClockCalibrated,
+    acknowledgeCloudSync,
     exportCloudPayload,
     applyCloudState,
   };

@@ -146,7 +146,7 @@
 .cell-note-digit {
   font-family: 'GoogleSansFlex-number', system-ui, sans-serif;
   font-size: clamp(10px, 2.2cqi, 12px);
-  opacity: .4;
+  opacity: .7;
 }
 
 .cell-note-digit-active {
@@ -167,6 +167,7 @@
   .keypad-btn-hover:hover {
     background-color: var(--bg-surface-container);
   }
+
   .keypad-note-hover:hover {
     background-color: color-mix(in srgb, var(--color-accent-container) 40%, transparent);
   }

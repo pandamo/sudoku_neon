@@ -74,10 +74,13 @@ export function parseCloudSave(item) {
     'activeGame' in snapshot || 'progress' in snapshot || 'randomStats' in snapshot;
   if (!hasKnownKeys) return null;
 
-  const updatedAt =
+  const serverMs = parseTimestampMs(
+    item.updated_at ?? item.updatedAt ?? item.created_at ?? item.createdAt
+  );
+  const clientMs =
     parseTimestampMs(snapshot.updatedAt) ||
-    parseTimestampMs(snapshot.activeGame?.updatedAt) ||
-    parseTimestampMs(item.updated_at ?? item.updatedAt ?? item.created_at ?? item.createdAt);
+    parseTimestampMs(snapshot.activeGame?.updatedAt);
+  const updatedAt = serverMs || clientMs;
 
   return {
     id: item.id ?? null,
@@ -114,6 +117,8 @@ export function createAuthStore(options = {}) {
   let isFlushing = false;
   let lastFlushedSignature = '';
   let lastFlushedAt = 0;
+  let lastPullAt = 0;
+  let isPulling = false;
 
   function clearDebounceTimer() {
     if (cloudSaveTimer !== null) {
@@ -148,6 +153,8 @@ export function createAuthStore(options = {}) {
     clearDebounceTimer();
     lastFlushedSignature = '';
     lastFlushedAt = 0;
+    lastPullAt = 0;
+    isPulling = false;
     saveToken(null);
     state.token = null;
     state.user = null;
@@ -195,6 +202,13 @@ export function createAuthStore(options = {}) {
         ...init,
         headers,
       });
+      const dateHeader = res?.headers?.get?.('Date');
+      if (dateHeader) {
+        const serverDateMs = Date.parse(dateHeader);
+        if (!Number.isNaN(serverDateMs) && serverDateMs > 0) {
+          targetGameStore.calibrateServerClock(serverDateMs);
+        }
+      }
       if (res.status === 401) {
         clearAuthState();
         return null;
@@ -275,6 +289,17 @@ export function createAuthStore(options = {}) {
       });
       if (res && res.ok) {
         state.pendingSync = false;
+        try {
+          const saved = await res.json();
+          const savedMs = parseTimestampMs(
+            saved?.updated_at ?? saved?.updatedAt ?? saved?.save?.updated_at ?? saved?.save?.updatedAt
+          );
+          if (savedMs > 0) {
+            targetGameStore.acknowledgeCloudSync(savedMs, payload.updatedAt);
+          }
+        } catch {
+          // Ignore non-JSON save responses
+        }
         return true;
       }
       lastFlushedSignature = '';
@@ -305,6 +330,17 @@ export function createAuthStore(options = {}) {
     }
   });
 
+  function getComparableLocalUpdatedAt() {
+    const rawLocal = targetGameStore.getLocalUpdatedAt();
+    if (
+      targetGameStore.isClockCalibrated() &&
+      rawLocal > targetGameStore.getTrustedNowMs() + 5000
+    ) {
+      return 0;
+    }
+    return rawLocal;
+  }
+
   async function initAuthAndSync() {
     const { token, justLoggedIn } = consumeUrlToken();
     if (!token) {
@@ -329,7 +365,7 @@ export function createAuthStore(options = {}) {
 
       if (savesBody !== null) {
         const latestCloud = pickLatestCloudSave(savesBody);
-        const localUpdatedAt = targetGameStore.getLocalUpdatedAt();
+        const localUpdatedAt = getComparableLocalUpdatedAt();
 
         if (!latestCloud) {
           if (targetGameStore.hasAnyLocalData()) {
@@ -347,9 +383,39 @@ export function createAuthStore(options = {}) {
       }
 
       state.hasSyncedCloud = true;
+      lastPullAt = Date.now();
       return true;
     } finally {
       state.isLoading = false;
+    }
+  }
+
+  async function pullLatestFromCloud({ force = false } = {}) {
+    if (!isLoggedIn() || isFlushing || isPulling || state.pendingSync) return false;
+    const now = Date.now();
+    if (!force && now - lastPullAt < 3000) return false;
+
+    isPulling = true;
+    lastPullAt = now;
+    try {
+      const savesBody = await fetchSaves();
+      if (!state.token || savesBody === null) return false;
+
+      const latestCloud = pickLatestCloudSave(savesBody);
+      if (!latestCloud) return false;
+
+      const localUpdatedAt = getComparableLocalUpdatedAt();
+      if (latestCloud.updatedAt > localUpdatedAt) {
+        targetGameStore.applyCloudState(latestCloud.snapshot, latestCloud.updatedAt);
+        state.pendingSync = false;
+        return true;
+      }
+      if (localUpdatedAt > latestCloud.updatedAt) {
+        await flushCloudSave();
+      }
+      return false;
+    } finally {
+      isPulling = false;
     }
   }
 
@@ -382,6 +448,7 @@ export function createAuthStore(options = {}) {
     deleteSaveById,
     scheduleCloudSave,
     flushCloudSave,
+    pullLatestFromCloud,
   };
 }
 
