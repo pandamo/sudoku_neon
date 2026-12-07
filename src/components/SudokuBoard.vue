@@ -100,13 +100,13 @@ const boardBlocks = computed(() => {
   <section aria-label="数独棋盘" class="sudoku-board-container bg-light-surface-container p-xs rounded-md border border-border-default shadow-card">
     <div id="sudoku-board" class="grid grid-cols-3 gap-xs" role="grid" aria-label="9乘9数独网格">
       <div v-for="(block, bIdx) in boardBlocks" :key="`block-${bIdx}`" class="grid grid-cols-3 bg-light-surface-container-lowest rounded-sm overflow-hidden border border-border-block">
-        <button v-for="cell in block" :key="`cell-${cell.r}-${cell.c}`" type="button" role="gridcell" :data-row="cell.r" :data-col="cell.c" :aria-selected="cell.isSelected" :aria-invalid="cell.isError || undefined" :aria-label="`第${cell.r + 1}行第${cell.c + 1}列${cell.val ? '，数字' + cell.val : '，空格'}${cell.isError ? '，填写有误' : ''}`" class="aspect-square w-full flex items-center justify-center relative select-none transition-colors duration-tap-feedback focus-visible:outline-none" :class="[
+        <button v-for="cell in block" :key="`cell-${cell.r}-${cell.c}`" type="button" role="gridcell" :data-row="cell.r" :data-col="cell.c" :aria-selected="cell.isSelected" :aria-invalid="cell.isError || undefined" :aria-label="`第${cell.r + 1}行第${cell.c + 1}列${cell.val ? '，数字' + cell.val : '，空格'}${cell.isError ? '，填写有误' : ''}`" class="aspect-square w-full flex items-center justify-center relative select-none transition-colors duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-outline focus-visible:z-20" :class="[
           cell.bgClass,
           cell.dc < 2 ? 'border-r border-border-cell' : '',
           cell.dr < 2 ? 'border-b border-border-cell' : '',
         ]" @click="emit('select-cell', { r: cell.r, c: cell.c })">
           <!-- Rounded inset border overlay so cell background fills square corners without white gaps -->
-          <span v-if="cell.isSelected" class="pointer-events-none absolute inset-0 cell-selected-ring rounded-cell ring-1 ring-inset" :class="cell.isError ? 'ring-error' : 'ring-light-primary'" aria-hidden="true" />
+          <span v-if="cell.isSelected" class="pointer-events-none absolute inset-0 cell-selected-ring rounded-cell ring-2 ring-inset" :class="cell.isError ? 'ring-error' : 'ring-light-primary'" aria-hidden="true" />
 
           <!-- Confirmed digit -->
           <span v-if="cell.val !== 0" class="font-headline cell-confirmed-digit font-bold leading-none tabular-nums relative z-10" :class="cell.isError ? 'text-on-error-container' : cell.isGiven ? 'text-light-on-surface' : 'text-user-digit'">

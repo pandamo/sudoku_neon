@@ -44,8 +44,8 @@
   /* 次级按钮、设置图标按钮、已通关关卡、双九宫格底座背景色 */
   --bg-surface-container: hsl(calc(28 + var(--theme-hue, 0)), 19%, 84%);
   /* 棋盘外框、星级选项卡轨道背景色 */
-  --bg-peer-cell: hsl(calc(26 + var(--theme-hue, 0)), 30%, 96%);
-  /* 选中单元格同行、同列、同九宫格的高亮底色（比棋盘外框浅） */
+  --bg-peer-cell: hsl(calc(28 + var(--theme-hue, 0)), 22%, 94.5%);
+  /* 选中单元格同行、同列、同九宫格的高亮底色（比棋盘外框浅；低饱和度，与「同数字」暖色高亮区分开） */
   --bg-surface-high: hsl(calc(26 + var(--theme-hue, 0)), 23%, 88%);
   /* 高层级容器悬浮/按压态背景色 */
 
@@ -215,6 +215,15 @@ html.dark {
   opacity: 1;
 }
 
+/* Dark mode: candidate notes need more opacity to stay legible on near-black cells */
+html.dark .cell-note-digit {
+  opacity: .85;
+}
+
+html.dark .cell-note-digit-active {
+  opacity: 1;
+}
+
 .cell-confirmed-digit {
   font-family: 'GoogleSansFlex-number', system-ui, sans-serif;
   font-size: clamp(18px, 5.4cqi, 36px);
@@ -343,6 +352,8 @@ html.dark {
 /* --- GameView Layout --- */
 /* Default: Mobile Portrait vertical stack */
 .game-shell {
+  /* Definite height so the board stage (a size container) can resolve its height */
+  height: 100dvh;
   min-height: 100dvh;
   width: 100%;
   max-width: 36rem;
@@ -378,15 +389,20 @@ html.dark {
 
 .game-board-stage {
   flex: 1;
-  min-height: 0;
+  min-height: min(calc(100vw - 16px), 240px);
   display: flex;
   align-items: center;
   justify-content: center;
+  /* The stage takes whatever height the HUD and controls leave over; the board
+     then sizes itself to the smaller of that width/height instead of relying on a
+     hard-coded "100dvh - Npx" guess, so the screen never overflows on short phones
+     or foldables whose keypad grows with width. */
+  container-type: size;
 }
 
 .game-board-frame {
-  width: 100%;
-  max-width: min(100%, calc(100dvh - 290px));
+  width: min(100cqw, 100cqh);
+  max-width: 100%;
 }
 
 .game-controls-panel {
@@ -405,7 +421,7 @@ html.dark {
 }
 
 .toolbar-btn-label {
-  display: none;
+  display: inline;
 }
 
 /* Foldable portrait & tablet portrait (e.g. Z Fold 712x840, iPad 768x1024): wider vertical stage */
@@ -417,12 +433,13 @@ html.dark {
   }
 
   .game-board-frame {
-    max-width: min(100%, calc(100dvh - 330px), 580px);
+    width: min(100cqw, 100cqh, 580px);
   }
 
   .game-controls-panel {
     width: 100%;
-    max-width: 36rem;
+    /* Keypad keys are square, so a narrower dock leaves more height for the board */
+    max-width: 30rem;
     margin-left: auto;
     margin-right: auto;
     margin-bottom: 8px;
@@ -470,6 +487,8 @@ html.dark {
     flex: 0 1 auto;
     width: auto;
     height: 100%;
+    min-height: 0;
+    container-type: normal;
   }
 
   .game-board-frame {
@@ -511,10 +530,6 @@ html.dark {
 
   .game-shortcuts-card {
     display: block;
-  }
-
-  .toolbar-btn-label {
-    display: inline;
   }
 }
 
@@ -611,6 +626,40 @@ html.dark {
   }
 }
 
+/* ==================== Modal Enter / Leave Motion ==================== */
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.modal-enter-active .modal-panel,
+.modal-leave-active .modal-panel {
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease-out;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-from .modal-panel,
+.modal-leave-to .modal-panel {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+}
+
+/* Respect OS-level reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 input[type="range" i]::-webkit-slider-runnable-track {
   background-color: var(--bg-surface-container);
   border-radius: 10px;
@@ -627,4 +676,6 @@ input[type="range" i]::-webkit-slider-thumb {
 
 button {
   user-select: none;
+  /* Removes the double-tap-to-zoom delay so rapid keypad taps register instantly on mobile */
+  touch-action: manipulation;
 }

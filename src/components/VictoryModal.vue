@@ -1,8 +1,9 @@
 <script setup>
+import { nextTick, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 import { formatTime } from '../store/gameStore.js';
 
-defineProps({
+const props = defineProps({
   open: {
     type: Boolean,
     default: false,
@@ -34,10 +35,22 @@ defineProps({
 });
 
 const emit = defineEmits(['next', 'home']);
+
+const nextBtnRef = ref(null);
+
+watch(
+  () => props.open,
+  async (isOpen) => {
+    if (!isOpen) return;
+    await nextTick();
+    nextBtnRef.value?.focus({ preventScroll: true });
+  }
+);
 </script>
 
 <template>
   <Teleport to="body">
+    <Transition name="modal">
     <div
       v-if="open"
       class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-scrim backdrop-blur-[2px]"
@@ -46,9 +59,9 @@ const emit = defineEmits(['next', 'home']);
       aria-labelledby="victory-title"
     >
       <div
-        class="w-full max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto bg-light-surface-container-lowest rounded-xl p-lg sm:p-xl border border-border-default shadow-modal flex flex-col items-center text-center gap-md sm:gap-lg"
+        class="modal-panel w-full max-w-sm overscroll-contain max-h-[calc(100dvh-24px)] overflow-y-auto bg-light-surface-container-lowest rounded-xl p-lg sm:p-xl border border-border-default shadow-modal flex flex-col items-center text-center gap-md sm:gap-lg"
       >
-      <div class="w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+      <div aria-hidden="true" class="w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
         <AppIcon name="trophy" size-class="w-7 h-7" />
       </div>
 
@@ -90,9 +103,10 @@ const emit = defineEmits(['next', 'home']);
       <div class="w-full flex flex-col gap-sm">
         <button
           id="btn-victory-next"
+          ref="nextBtnRef"
           type="button"
           :disabled="loadingNext"
-          class="w-full py-sm px-xl rounded-full border border-transparent bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback disabled:opacity-65 disabled:cursor-not-allowed"
+          class="w-full py-sm px-xl rounded-full border border-transparent bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition duration-tap-feedback disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest"
           @click="emit('next')"
         >
           {{
@@ -111,7 +125,7 @@ const emit = defineEmits(['next', 'home']);
         <button
           id="btn-victory-home"
           type="button"
-          class="w-full py-sm px-xl rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface font-label text-label-lg hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback"
+          class="w-full py-sm px-xl rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface font-label text-label-lg hover:bg-light-surface-container active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline"
           @click="emit('home')"
         >
           返回首页
@@ -119,5 +133,6 @@ const emit = defineEmits(['next', 'home']);
       </div>
     </div>
   </div>
+    </Transition>
   </Teleport>
 </template>
