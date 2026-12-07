@@ -191,7 +191,7 @@ function handleRandomClick() {
         <p class="font-body text-body-md text-light-on-surface-variant">每日专注一刻</p>
       </div>
 
-      <button id="home-settings" type="button" aria-label="设置" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('open-settings')">
+      <button id="home-settings" type="button" aria-label="设置" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('open-settings')">
         <AppIcon name="settings" size-class="w-5 h-5" />
       </button>
     </header>
@@ -233,7 +233,7 @@ function handleRandomClick() {
         </div>
 
         <footer class="flex items-center gap-sm">
-          <button id="btn-continue-game" type="button" class="flex-1 inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" @click="handleHeroAction">
+          <button id="btn-continue-game" type="button" class="flex-1 inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 active:scale-95 transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" @click="handleHeroAction">
             <AppIcon name="play" size-class="w-4 h-4" />
             <span class="font-label text-label-lg">{{ heroInfo.buttonText }}</span>
           </button>
@@ -263,7 +263,7 @@ function handleRandomClick() {
 
         <!-- 3x3 Level Grid -->
         <div id="level-grid" class="grid grid-cols-3 gap-sm lg:gap-md" role="list" aria-label="关卡列表">
-          <button v-for="item in levelItems" :key="item.level" type="button" role="listitem" :disabled="!item.isUnlocked" :aria-label="`第 ${item.level} 关，${item.subText}`" class="flex flex-col items-center justify-center py-sm lg:py-md rounded-md transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="item.isInProgress
+          <button v-for="item in levelItems" :key="item.level" type="button" role="listitem" :disabled="!item.isUnlocked" :aria-label="`第 ${item.level} 关，${item.subText}`" class="flex flex-col items-center justify-center py-sm lg:py-md rounded-md transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="item.isInProgress
             ? 'bg-light-primary-container border border-light-primary text-light-on-primary-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-primary'
             : item.isUnlocked
               ? 'bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-outline'
@@ -280,7 +280,7 @@ function handleRandomClick() {
         </div>
 
         <!-- Random Level Button -->
-        <button id="btn-random-level" type="button" :disabled="!isRandomUnlocked || generatingRandom" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full border transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="isRandomUnlocked && !generatingRandom
+        <button id="btn-random-level" type="button" :disabled="!isRandomUnlocked || generatingRandom" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full border transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="isRandomUnlocked && !generatingRandom
           ? 'bg-light-surface-container-low border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-outline'
           : 'bg-light-surface-container-lowest border-dashed border-light-outline-variant text-light-on-surface-variant opacity-70 cursor-not-allowed'
           " @click="handleRandomClick">
@@ -356,7 +356,7 @@ function handleRandomClick() {
             </div>
           </div>
 
-          <button id="btn-logout" type="button" class="inline-flex items-center gap-1 px-md py-xs rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.logout()">
+          <button id="btn-logout" type="button" class="inline-flex items-center gap-1 px-md py-xs rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition duration-tap-feedback shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.logout()">
             <AppIcon name="logout" size-class="w-3.5 h-3.5" />
             <span class="font-label text-label-sm">退出</span>
           </button>
@@ -374,12 +374,12 @@ function handleRandomClick() {
           </div>
 
           <div class="grid grid-cols-2 gap-sm">
-            <button id="btn-login-google" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGoogle()">
+            <button id="btn-login-google" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGoogle()">
               <AppIcon name="google" size-class="w-4 h-4 shrink-0" />
               <span class="font-label text-label-md truncate">Google 登录</span>
             </button>
 
-            <button id="btn-login-github" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGithub()">
+            <button id="btn-login-github" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGithub()">
               <AppIcon name="github" size-class="w-4 h-4 shrink-0" />
               <span class="font-label text-label-md truncate">GitHub 登录</span>
             </button>

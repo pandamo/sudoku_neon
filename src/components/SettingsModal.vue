@@ -1,4 +1,5 @@
 <script setup>
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
@@ -26,6 +27,34 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'update:hueRotate', 'update:theme', 'restart', 'logout']);
 
+const panelRef = ref(null);
+
+function handleKeydown(e) {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    emit('close');
+  }
+}
+
+watch(
+  () => props.open,
+  async (isOpen) => {
+    if (typeof window === 'undefined') return;
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeydown);
+      await nextTick();
+      panelRef.value?.focus({ preventScroll: true });
+    } else {
+      window.removeEventListener('keydown', handleKeydown);
+    }
+  },
+  { immediate: true }
+);
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') window.removeEventListener('keydown', handleKeydown);
+});
+
 const presets = [
   { label: '暖棕', deg: 0 },
   { label: '雅绿', deg: 90 },
@@ -36,14 +65,15 @@ const presets = [
 
 <template>
   <Teleport to="body">
+    <Transition name="modal">
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-scrim backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="settings-title" @click.self="emit('close')">
-      <div class="w-full max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto bg-light-surface-container-lowest rounded-xl p-lg border border-border-default shadow-modal flex flex-col gap-md sm:gap-lg">
+      <div ref="panelRef" tabindex="-1" class="modal-panel w-full max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain focus:outline-none bg-light-surface-container-lowest rounded-xl p-lg border border-border-default shadow-modal flex flex-col gap-md sm:gap-lg">
         <header class="flex items-center justify-between">
           <div class="flex flex-col gap-0.5">
             <h2 id="settings-title" class="font-title text-title-md text-light-on-surface">界面样式设置</h2>
             <p class="font-body text-label-sm text-light-on-surface-variant">切换外观模式与全局色调并自动保存</p>
           </div>
-          <button type="button" aria-label="关闭设置" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('close')">
+          <button type="button" aria-label="关闭设置" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('close')">
             <AppIcon name="close" size-class="w-4 h-4" />
           </button>
         </header>
@@ -115,7 +145,7 @@ const presets = [
 
         <!-- In-Game Actions -->
         <section v-if="inGame" class="pt-sm flex flex-col gap-sm">
-          <button type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('restart')">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('restart')">
             <AppIcon name="refresh" size-class="w-4 h-4" />
             <span class="font-label text-label-lg">重新开始本局</span>
           </button>
@@ -123,18 +153,19 @@ const presets = [
 
         <!-- Account Actions -->
         <section v-if="user" class="flex flex-col gap-sm">
-          <button id="btn-settings-logout" type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('logout')">
+          <button id="btn-settings-logout" type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('logout')">
             <AppIcon name="logout" size-class="w-4 h-4" />
             <span class="font-label text-label-lg">退出登录</span>
           </button>
         </section>
 
         <footer class="flex justify-end">
-          <button id="btn-settings-done" type="button" class="w-full py-sm px-xl rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest" @click="emit('close')">
+          <button id="btn-settings-done" type="button" class="w-full py-sm px-xl rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest" @click="emit('close')">
             完成
           </button>
         </footer>
       </div>
     </div>
+    </Transition>
   </Teleport>
 </template>
