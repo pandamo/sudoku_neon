@@ -40,7 +40,7 @@ const emit = defineEmits(['next', 'home']);
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-light-on-surface/45 backdrop-blur-[2px]"
+      class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-scrim backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="victory-title"

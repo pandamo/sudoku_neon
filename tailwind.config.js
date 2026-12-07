@@ -28,6 +28,8 @@ export default {
         'accent-container': withCssVar('--color-accent-container'),
         'on-accent-container': withCssVar('--color-on-accent-container'),
         'user-digit': withCssVar('--color-user-digit'),
+        'completed-digit': withCssVar('--color-completed-digit'),
+        scrim: 'var(--bg-scrim)',
         success: withCssVar('--color-success'),
         'on-success': withCssVar('--color-on-success'),
         error: withCssVar('--color-error'),

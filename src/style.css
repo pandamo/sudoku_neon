@@ -11,6 +11,7 @@
 }
 
 :root {
+  color-scheme: light;
   --theme-hue: 0;
 
   /* ==================== 1. 主品牌与交互强调色 ==================== */
@@ -31,6 +32,8 @@
   /* 强调容器内的文字与图标颜色 */
   --color-user-digit: hsl(calc(26 + var(--theme-hue, 0)), 90%, 37%);
   /* 用户手动确认填入的棋盘数字颜色（区别于黑色固定题面） */
+  --color-completed-digit: #FFFFFF;
+  /* 键盘中已全部填完的数字按键文字色 */
 
   /* ==================== 2. 背景色（Surface Hierarchy） ==================== */
   --bg-page: hsl(calc(24 + var(--theme-hue, 0)), 33%, 97%);
@@ -114,11 +117,69 @@
   --radius-full: 9999px;
   /* 胶囊按钮、星级选项卡、头像/图标圆形按钮 */
 
-  /* ==================== 7. 阴影定义 ==================== */
+  /* ==================== 7. 阴影与遮罩定义 ==================== */
+  --bg-scrim: rgba(37, 24, 25, 0.42);
+  /* 弹窗背景遮罩色 */
   --shadow-card: 0 8px 24px -4px rgba(37, 24, 25, 0.08);
   /* 首页卡片、棋盘、底部控制区阴影 */
   --shadow-modal: 0 16px 40px -8px rgba(37, 24, 25, 0.22);
   /* 设置弹窗、通关弹窗阴影 */
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* ==================== 1. 主品牌与交互强调色（黑色主题） ==================== */
+  --color-light-primary: hsl(calc(18 + var(--theme-hue, 0)), 52%, 64%);
+  --color-light-on-primary: #0B0C0E;
+  --color-light-primary-container: hsl(calc(24 + var(--theme-hue, 0)), 42%, 23%);
+  --color-light-on-primary-container: hsl(calc(26 + var(--theme-hue, 0)), 88%, 85%);
+
+  --color-accent: hsl(calc(32 + var(--theme-hue, 0)), 85%, 64%);
+  --color-accent-container: hsl(calc(24 + var(--theme-hue, 0)), 36%, 24%);
+  --color-on-accent-container: hsl(calc(28 + var(--theme-hue, 0)), 88%, 82%);
+  --color-user-digit: hsl(calc(30 + var(--theme-hue, 0)), 88%, 70%);
+  --color-completed-digit: #5A6270;
+
+  /* ==================== 2. 黑色表面层级（Obsidian Surface Hierarchy） ==================== */
+  --bg-page: #0B0C0E;
+  --bg-card: #14161A;
+  --bg-surface-low: #1B1E24;
+  --bg-peer-cell: #1F242D;
+  --bg-surface-container: #252A34;
+  --bg-surface-high: #2E3440;
+
+  --color-light-secondary: hsl(calc(21 + var(--theme-hue, 0)), 18%, 68%);
+  --color-light-on-secondary: #0B0C0E;
+  --color-light-secondary-container: #232730;
+  --color-light-on-secondary-container: #E6E9F0;
+
+  /* ==================== 3. 文字与基础轮廓色 ==================== */
+  --color-light-on-surface: #F2F4F8;
+  --color-light-on-surface-variant: #9DA6B6;
+  --color-light-outline: #6B7280;
+  --color-light-outline-variant: #343A46;
+
+  /* ==================== 4. 语义反馈色（成功 / 错误） ==================== */
+  --color-success: #4ADE80;
+  --color-on-success: #052E16;
+  --color-error: #F87171;
+  --color-on-error: #450A0A;
+  --color-error-container: #46151B;
+  --color-on-error-container: #FCA5A5;
+
+  /* ==================== 5. 边框定义 ==================== */
+  --border-color-default: rgba(255, 255, 255, 0.10);
+  --border-color-block: rgba(255, 255, 255, 0.22);
+  --border-color-cell: rgba(255, 255, 255, 0.09);
+  --border-color-divider: rgba(255, 255, 255, 0.08);
+  --border-color-disabled: rgba(255, 255, 255, 0.06);
+  --border-color-swatch: rgba(255, 255, 255, 0.24);
+
+  /* ==================== 6. 阴影与遮罩定义 ==================== */
+  --bg-scrim: rgba(0, 0, 0, 0.72);
+  --shadow-card: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 18px 44px -8px rgba(0, 0, 0, 0.68);
 }
 
 @layer base {
@@ -551,7 +612,12 @@
 }
 
 input[type="range" i]::-webkit-slider-runnable-track {
-  background-color: #f1f1f1;
+  background-color: var(--bg-surface-container);
+  border-radius: 10px;
+}
+
+input[type="range"]::-moz-range-track {
+  background-color: var(--bg-surface-container);
   border-radius: 10px;
 }
 

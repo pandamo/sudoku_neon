@@ -42,10 +42,16 @@ onBeforeUnmount(() => {
 
 watchEffect(() => {
   if (typeof document !== 'undefined') {
+    const isDark = gameStore.state.settings.theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.setProperty(
       '--theme-hue',
       String(gameStore.state.settings.hueRotate || 0)
     );
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', isDark ? '#0B0C0E' : '#FAF7F5');
+    }
   }
 });
 
@@ -112,10 +118,12 @@ function handleLogout() {
     <SettingsModal
       :open="settingsOpen"
       :hue-rotate="gameStore.state.settings.hueRotate"
+      :theme="gameStore.state.settings.theme"
       :in-game="currentView === 'game'"
       :user="authStore.state.user"
       @close="settingsOpen = false"
       @update:hue-rotate="gameStore.setHueRotate"
+      @update:theme="gameStore.setTheme"
       @restart="handleRestartGame"
       @logout="handleLogout"
     />

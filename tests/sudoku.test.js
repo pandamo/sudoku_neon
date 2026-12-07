@@ -173,6 +173,25 @@ describe('Game store progression & localStorage persistence', () => {
     );
     expect(computeGameProgress(reloaded.state.activeGame)).toBeGreaterThan(0);
   });
+
+  it('persists dark/light theme setting and defaults legacy saves to light', () => {
+    const storage = createMemoryStorage();
+    // Simulate legacy saved state without settings.theme
+    storage.setItem(STORAGE_KEY, JSON.stringify({ settings: { hueRotate: 90 } }));
+    const store = createGameStore(storage);
+    expect(store.state.settings.hueRotate).toBe(90);
+    expect(store.state.settings.theme).toBe('light');
+
+    store.setTheme('dark');
+    expect(store.state.settings.theme).toBe('dark');
+
+    const reloaded = createGameStore(storage);
+    expect(reloaded.state.settings.theme).toBe('dark');
+    expect(reloaded.exportCloudPayload().puzzle.settings.theme).toBe('dark');
+
+    reloaded.setTheme('light');
+    expect(createGameStore(storage).state.settings.theme).toBe('light');
+  });
 });
 
 describe('Auth & cloud save synchronization', () => {

@@ -113,6 +113,7 @@ export function createDefaultState() {
   return {
     settings: {
       hueRotate: 0,
+      theme: 'light',
     },
     progress: {
       1: { completedLevels: [], unlockedLevel: 1, bestTimes: {}, randomUnlocked: false },
@@ -152,6 +153,9 @@ export function mergeLoadedState(raw) {
   if (raw.settings && typeof raw.settings.hueRotate === 'number') {
     const deg = ((raw.settings.hueRotate % 360) + 360) % 360;
     base.settings.hueRotate = deg;
+  }
+  if (raw.settings && raw.settings.theme === 'dark') {
+    base.settings.theme = 'dark';
   }
 
   if (raw.progress && typeof raw.progress === 'object') {
@@ -315,6 +319,15 @@ export function createGameStore(customStorage = null) {
       persist();
       notifyMutation(false);
     }, 300);
+  }
+
+  function setTheme(theme) {
+    const normalized = theme === 'dark' ? 'dark' : 'light';
+    if (state.settings.theme === normalized) return;
+    state.settings.theme = normalized;
+    state.updatedAt = getTrustedNowMs();
+    persist();
+    notifyMutation(false);
   }
 
   function isLevelUnlocked(star, level) {
@@ -566,6 +579,7 @@ export function createGameStore(customStorage = null) {
     persist,
     setMutationHandler,
     setHueRotate,
+    setTheme,
     isLevelUnlocked,
     isLevelCompleted,
     isRandomUnlocked,

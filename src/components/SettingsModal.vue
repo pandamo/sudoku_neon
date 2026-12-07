@@ -10,6 +10,10 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
+  theme: {
+    type: String,
+    default: 'light',
+  },
   inGame: {
     type: Boolean,
     default: false,
@@ -20,7 +24,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['close', 'update:hueRotate', 'restart', 'logout']);
+const emit = defineEmits(['close', 'update:hueRotate', 'update:theme', 'restart', 'logout']);
 
 const presets = [
   { label: '暖棕', deg: 0 },
@@ -32,17 +36,54 @@ const presets = [
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-light-on-surface/40 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="settings-title" @click.self="emit('close')">
+    <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-md sm:p-lg bg-scrim backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="settings-title" @click.self="emit('close')">
       <div class="w-full max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto bg-light-surface-container-lowest rounded-xl p-lg border border-border-default shadow-modal flex flex-col gap-md sm:gap-lg">
         <header class="flex items-center justify-between">
           <div class="flex flex-col gap-0.5">
             <h2 id="settings-title" class="font-title text-title-md text-light-on-surface">界面样式设置</h2>
-            <p class="font-body text-label-sm text-light-on-surface-variant">调整全局色调并自动保存</p>
+            <p class="font-body text-label-sm text-light-on-surface-variant">切换外观模式与全局色调并自动保存</p>
           </div>
           <button type="button" aria-label="关闭设置" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback" @click="emit('close')">
             <AppIcon name="close" size-class="w-4 h-4" />
           </button>
         </header>
+
+        <!-- Theme Mode Toggle (Light / Dark) -->
+        <section class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-lg text-light-on-surface">外观模式</span>
+          </div>
+          <div class="grid grid-cols-2 gap-xs p-xs rounded-full bg-light-surface-container border border-border-default" role="radiogroup" aria-label="外观模式选择">
+            <button
+              id="btn-theme-light"
+              type="button"
+              role="radio"
+              :aria-checked="theme !== 'dark'"
+              class="inline-flex items-center justify-center gap-xs py-xs px-md rounded-full font-label text-label-lg transition-all duration-mode-switch ease-mode-switch active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              :class="theme !== 'dark'
+                ? 'bg-light-primary text-light-on-primary shadow-sm'
+                : 'text-light-on-surface-variant hover:text-light-on-surface'"
+              @click="emit('update:theme', 'light')"
+            >
+              <AppIcon name="sun" size-class="w-4 h-4" />
+              <span>浅色</span>
+            </button>
+            <button
+              id="btn-theme-dark"
+              type="button"
+              role="radio"
+              :aria-checked="theme === 'dark'"
+              class="inline-flex items-center justify-center gap-xs py-xs px-md rounded-full font-label text-label-lg transition-all duration-mode-switch ease-mode-switch active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+              :class="theme === 'dark'
+                ? 'bg-light-primary text-light-on-primary shadow-sm'
+                : 'text-light-on-surface-variant hover:text-light-on-surface'"
+              @click="emit('update:theme', 'dark')"
+            >
+              <AppIcon name="moon" size-class="w-4 h-4" />
+              <span>黑色</span>
+            </button>
+          </div>
+        </section>
 
         <!-- Hue Rotate Presets -->
         <section class="flex flex-col gap-sm">
@@ -53,10 +94,12 @@ const presets = [
           <div class="flex items-center justify-around gap-sm py-xs">
             <button v-for="preset in presets" :key="preset.deg" type="button" :aria-label="preset.label" :title="preset.label" class="inline-flex items-center justify-center rounded-full transition-all duration-tap-feedback active:scale-95 focus-visible:outline-none" @click="emit('update:hueRotate', preset.deg)">
               <span class="w-9 h-9 rounded-full border border-border-swatch shadow-sm transition-opacity duration-tap-feedback" :class="Math.round(hueRotate) === preset.deg
-                ? 'opacity-100 ring-2 ring-light-primary ring-offset-2'
+                ? 'opacity-100 ring-2 ring-light-primary ring-offset-2 ring-offset-light-surface-container-lowest'
                 : 'opacity-50 hover:opacity-80'
                 " :style="{
-                  backgroundColor: `hsl(${16 + preset.deg}, 29%, 53%)`,
+                  backgroundColor: theme === 'dark'
+                    ? `hsl(${18 + preset.deg}, 52%, 64%)`
+                    : `hsl(${16 + preset.deg}, 29%, 53%)`,
                 }" />
             </button>
           </div>

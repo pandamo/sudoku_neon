@@ -85,11 +85,11 @@ function getNormalButtonClass(n) {
   }
   if (!isNormalEnabled(n)) {
     return isCompletedDigit
-      ? 'bg-light-surface-container border-border-disabled text-white cursor-not-allowed'
+      ? 'bg-light-surface-container border-border-disabled text-completed-digit cursor-not-allowed'
       : 'bg-light-surface-container-lowest border-border-disabled text-light-outline/50 opacity-55 cursor-not-allowed';
   }
   if (isCompletedDigit) {
-    return 'bg-light-surface-container border-border-default text-white active:scale-95';
+    return 'bg-light-surface-container border-border-default text-completed-digit active:scale-95';
   }
   return 'bg-light-surface-container-lowest border-border-default text-light-on-surface keypad-btn-hover active:bg-light-surface-container active:scale-95';
 }
