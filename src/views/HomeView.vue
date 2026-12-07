@@ -223,7 +223,7 @@ function handleRandomClick() {
                 <span>{{ heroInfo.progress }}%</span>
               </span>
             </div>
-            <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden" aria-hidden="true">
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="本局进度" :aria-valuenow="heroInfo.progress" aria-valuemin="0" aria-valuemax="100">
               <div class="h-full rounded-full bg-light-primary transition-all duration-mode-switch" :style="{ width: `${heroInfo.progress}%` }" />
             </div>
           </div>
@@ -251,11 +251,11 @@ function handleRandomClick() {
 
         <!-- Star Difficulty Tabs -->
         <div id="star-tablist" role="tablist" aria-label="难度星级" class="grid grid-cols-5 gap-xs p-xs rounded-full bg-light-surface-container border border-border-default">
-          <button v-for="star in 5" :key="star" role="tab" type="button" :data-star="star" :aria-selected="activeStar === star" class="py-xs rounded-full transition-colors duration-mode-switch ease-mode-switch inline-flex items-center justify-center" :class="activeStar === star
+          <button v-for="star in 5" :key="star" role="tab" type="button" :data-star="star" :aria-selected="activeStar === star" :aria-label="`${star} 星难度`" class="py-xs rounded-full transition-colors duration-mode-switch ease-mode-switch inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" :class="activeStar === star
             ? 'bg-light-primary text-light-on-primary shadow-sm'
             : 'text-light-on-surface-variant hover:text-light-on-surface'
             " @click="activeStar = star">
-            <span class="font-label text-label-sm inline-flex items-center justify-center">
+            <span class="font-label text-label-sm inline-flex items-center justify-center" aria-hidden="true">
               <AppIcon v-for="s in star" :key="s" name="star" size-class="w-2 h-4 sm:w-2.5" />
             </span>
           </button>
@@ -319,6 +319,8 @@ function handleRandomClick() {
             v-for="item in starSummaryList"
             :key="`summary-star-${item.star}`"
             type="button"
+            :aria-label="`${item.star} 星：已完成 ${item.done} / 9 关`"
+            :aria-pressed="activeStar === item.star"
             class="w-full flex items-center gap-sm py-1 px-xs rounded-sm transition-colors duration-tap-feedback text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline"
             :class="activeStar === item.star ? 'bg-light-surface-container-low' : 'hover:bg-light-surface-container-low/60'"
             @click="activeStar = item.star"
@@ -354,7 +356,7 @@ function handleRandomClick() {
             </div>
           </div>
 
-          <button id="btn-logout" type="button" class="inline-flex items-center gap-1 px-md py-xs rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback shrink-0" @click="authStore.logout()">
+          <button id="btn-logout" type="button" class="inline-flex items-center gap-1 px-md py-xs rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.logout()">
             <AppIcon name="logout" size-class="w-3.5 h-3.5" />
             <span class="font-label text-label-sm">退出</span>
           </button>
@@ -372,12 +374,12 @@ function handleRandomClick() {
           </div>
 
           <div class="grid grid-cols-2 gap-sm">
-            <button id="btn-login-google" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback" @click="authStore.loginWithGoogle()">
+            <button id="btn-login-google" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGoogle()">
               <AppIcon name="google" size-class="w-4 h-4 shrink-0" />
               <span class="font-label text-label-md truncate">Google 登录</span>
             </button>
 
-            <button id="btn-login-github" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback" @click="authStore.loginWithGithub()">
+            <button id="btn-login-github" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGithub()">
               <AppIcon name="github" size-class="w-4 h-4 shrink-0" />
               <span class="font-label text-label-md truncate">GitHub 登录</span>
             </button>

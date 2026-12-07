@@ -48,7 +48,7 @@ const emit = defineEmits(['next', 'home']);
       <div
         class="w-full max-w-sm max-h-[calc(100dvh-24px)] overflow-y-auto bg-light-surface-container-lowest rounded-xl p-lg sm:p-xl border border-border-default shadow-modal flex flex-col items-center text-center gap-md sm:gap-lg"
       >
-      <div class="w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+      <div aria-hidden="true" class="w-14 h-14 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
         <AppIcon name="trophy" size-class="w-7 h-7" />
       </div>
 
@@ -92,7 +92,7 @@ const emit = defineEmits(['next', 'home']);
           id="btn-victory-next"
           type="button"
           :disabled="loadingNext"
-          class="w-full py-sm px-xl rounded-full border border-transparent bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback disabled:opacity-65 disabled:cursor-not-allowed"
+          class="w-full py-sm px-xl rounded-full border border-transparent bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest"
           @click="emit('next')"
         >
           {{
@@ -111,7 +111,7 @@ const emit = defineEmits(['next', 'home']);
         <button
           id="btn-victory-home"
           type="button"
-          class="w-full py-sm px-xl rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface font-label text-label-lg hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback"
+          class="w-full py-sm px-xl rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface font-label text-label-lg hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline"
           @click="emit('home')"
         >
           返回首页

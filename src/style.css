@@ -627,4 +627,6 @@ input[type="range" i]::-webkit-slider-thumb {
 
 button {
   user-select: none;
+  /* Removes the double-tap-to-zoom delay so rapid keypad taps register instantly on mobile */
+  touch-action: manipulation;
 }

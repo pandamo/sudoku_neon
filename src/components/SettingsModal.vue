@@ -43,7 +43,7 @@ const presets = [
             <h2 id="settings-title" class="font-title text-title-md text-light-on-surface">界面样式设置</h2>
             <p class="font-body text-label-sm text-light-on-surface-variant">切换外观模式与全局色调并自动保存</p>
           </div>
-          <button type="button" aria-label="关闭设置" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback" @click="emit('close')">
+          <button type="button" aria-label="关闭设置" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('close')">
             <AppIcon name="close" size-class="w-4 h-4" />
           </button>
         </header>
@@ -92,10 +92,10 @@ const presets = [
           </div>
 
           <div class="flex items-center justify-around gap-sm py-xs">
-            <button v-for="preset in presets" :key="preset.deg" type="button" :aria-label="preset.label" :title="preset.label" class="inline-flex items-center justify-center rounded-full transition-all duration-tap-feedback active:scale-95 focus-visible:outline-none" @click="emit('update:hueRotate', preset.deg)">
+            <button v-for="preset in presets" :key="preset.deg" type="button" :aria-label="`${preset.label}色调`" :aria-pressed="Math.round(hueRotate) === preset.deg" :title="preset.label" class="group inline-flex items-center justify-center rounded-full p-1 transition-all duration-tap-feedback active:scale-95 focus-visible:outline-none" @click="emit('update:hueRotate', preset.deg)">
               <span class="w-9 h-9 rounded-full border border-border-swatch shadow-sm transition-opacity duration-tap-feedback" :class="Math.round(hueRotate) === preset.deg
                 ? 'opacity-100 ring-2 ring-light-primary ring-offset-2 ring-offset-light-surface-container-lowest'
-                : 'opacity-50 hover:opacity-80'
+                : 'opacity-50 hover:opacity-80 group-focus-visible:opacity-90 group-focus-visible:ring-2 group-focus-visible:ring-light-outline group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-light-surface-container-lowest'
                 " :style="{
                   backgroundColor: theme === 'dark'
                     ? `hsl(${18 + preset.deg}, 52%, 64%)`
@@ -110,12 +110,12 @@ const presets = [
           <div class="flex items-center justify-between text-label-sm text-light-on-surface-variant">
             <span>自由调色</span>
           </div>
-          <input type="range" min="0" max="265" step="1" :value="Math.min(265, Math.max(0, hueRotate))" aria-label="界面色调角度" class="w-full accent-light-primary cursor-pointer" @input="emit('update:hueRotate', Number($event.target.value))" />
+          <input type="range" min="0" max="265" step="1" :value="Math.min(265, Math.max(0, hueRotate))" aria-label="界面色调角度" class="w-full accent-light-primary cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline focus-visible:ring-offset-4 focus-visible:ring-offset-light-surface-container-lowest" @input="emit('update:hueRotate', Number($event.target.value))" />
         </section>
 
         <!-- In-Game Actions -->
         <section v-if="inGame" class="pt-sm flex flex-col gap-sm">
-          <button type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback" @click="emit('restart')">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('restart')">
             <AppIcon name="refresh" size-class="w-4 h-4" />
             <span class="font-label text-label-lg">重新开始本局</span>
           </button>
@@ -123,14 +123,14 @@ const presets = [
 
         <!-- Account Actions -->
         <section v-if="user" class="flex flex-col gap-sm">
-          <button id="btn-settings-logout" type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback" @click="emit('logout')">
+          <button id="btn-settings-logout" type="button" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('logout')">
             <AppIcon name="logout" size-class="w-4 h-4" />
             <span class="font-label text-label-lg">退出登录</span>
           </button>
         </section>
 
         <footer class="flex justify-end">
-          <button type="button" class="w-full py-sm px-xl rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback" @click="emit('close')">
+          <button id="btn-settings-done" type="button" class="w-full py-sm px-xl rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface-container-lowest" @click="emit('close')">
             完成
           </button>
         </footer>
