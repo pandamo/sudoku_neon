@@ -352,6 +352,8 @@ html.dark .cell-note-digit-active {
 /* --- GameView Layout --- */
 /* Default: Mobile Portrait vertical stack */
 .game-shell {
+  /* Definite height so the board stage (a size container) can resolve its height */
+  height: 100dvh;
   min-height: 100dvh;
   width: 100%;
   max-width: 36rem;
@@ -387,15 +389,20 @@ html.dark .cell-note-digit-active {
 
 .game-board-stage {
   flex: 1;
-  min-height: 0;
+  min-height: min(calc(100vw - 16px), 240px);
   display: flex;
   align-items: center;
   justify-content: center;
+  /* The stage takes whatever height the HUD and controls leave over; the board
+     then sizes itself to the smaller of that width/height instead of relying on a
+     hard-coded "100dvh - Npx" guess, so the screen never overflows on short phones
+     or foldables whose keypad grows with width. */
+  container-type: size;
 }
 
 .game-board-frame {
-  width: 100%;
-  max-width: min(100%, calc(100dvh - 306px));
+  width: min(100cqw, 100cqh);
+  max-width: 100%;
 }
 
 .game-controls-panel {
@@ -426,12 +433,13 @@ html.dark .cell-note-digit-active {
   }
 
   .game-board-frame {
-    max-width: min(100%, calc(100dvh - 330px), 580px);
+    width: min(100cqw, 100cqh, 580px);
   }
 
   .game-controls-panel {
     width: 100%;
-    max-width: 36rem;
+    /* Keypad keys are square, so a narrower dock leaves more height for the board */
+    max-width: 30rem;
     margin-left: auto;
     margin-right: auto;
     margin-bottom: 8px;
@@ -479,6 +487,8 @@ html.dark .cell-note-digit-active {
     flex: 0 1 auto;
     width: auto;
     height: 100%;
+    min-height: 0;
+    container-type: normal;
   }
 
   .game-board-frame {
