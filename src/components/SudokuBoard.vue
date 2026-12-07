@@ -106,7 +106,7 @@ const boardBlocks = computed(() => {
           cell.dr < 2 ? 'border-b border-border-cell' : '',
         ]" @click="emit('select-cell', { r: cell.r, c: cell.c })">
           <!-- Rounded inset border overlay so cell background fills square corners without white gaps -->
-          <span v-if="cell.isSelected" class="pointer-events-none absolute inset-0 cell-selected-ring rounded-cell ring-1 ring-inset" :class="cell.isError ? 'ring-error' : 'ring-light-primary'" aria-hidden="true" />
+          <span v-if="cell.isSelected" class="pointer-events-none absolute inset-0 cell-selected-ring rounded-cell ring-2 ring-inset" :class="cell.isError ? 'ring-error' : 'ring-light-primary'" aria-hidden="true" />
 
           <!-- Confirmed digit -->
           <span v-if="cell.val !== 0" class="font-headline cell-confirmed-digit font-bold leading-none tabular-nums relative z-10" :class="cell.isError ? 'text-on-error-container' : cell.isGiven ? 'text-light-on-surface' : 'text-user-digit'">

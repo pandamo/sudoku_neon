@@ -44,8 +44,8 @@
   /* 次级按钮、设置图标按钮、已通关关卡、双九宫格底座背景色 */
   --bg-surface-container: hsl(calc(28 + var(--theme-hue, 0)), 19%, 84%);
   /* 棋盘外框、星级选项卡轨道背景色 */
-  --bg-peer-cell: hsl(calc(26 + var(--theme-hue, 0)), 30%, 96%);
-  /* 选中单元格同行、同列、同九宫格的高亮底色（比棋盘外框浅） */
+  --bg-peer-cell: hsl(calc(28 + var(--theme-hue, 0)), 22%, 94.5%);
+  /* 选中单元格同行、同列、同九宫格的高亮底色（比棋盘外框浅；低饱和度，与「同数字」暖色高亮区分开） */
   --bg-surface-high: hsl(calc(26 + var(--theme-hue, 0)), 23%, 88%);
   /* 高层级容器悬浮/按压态背景色 */
 
@@ -212,6 +212,15 @@ html.dark {
 
 .cell-note-digit-active {
   font-size: clamp(12px, 3cqi, 22px);
+  opacity: 1;
+}
+
+/* Dark mode: candidate notes need more opacity to stay legible on near-black cells */
+html.dark .cell-note-digit {
+  opacity: .85;
+}
+
+html.dark .cell-note-digit-active {
   opacity: 1;
 }
 
@@ -386,7 +395,7 @@ html.dark {
 
 .game-board-frame {
   width: 100%;
-  max-width: min(100%, calc(100dvh - 290px));
+  max-width: min(100%, calc(100dvh - 306px));
 }
 
 .game-controls-panel {
@@ -405,7 +414,7 @@ html.dark {
 }
 
 .toolbar-btn-label {
-  display: none;
+  display: inline;
 }
 
 /* Foldable portrait & tablet portrait (e.g. Z Fold 712x840, iPad 768x1024): wider vertical stage */
@@ -511,10 +520,6 @@ html.dark {
 
   .game-shortcuts-card {
     display: block;
-  }
-
-  .toolbar-btn-label {
-    display: inline;
   }
 }
 
