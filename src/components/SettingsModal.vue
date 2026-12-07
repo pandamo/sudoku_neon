@@ -110,7 +110,7 @@ const presets = [
               @click="emit('update:theme', 'dark')"
             >
               <AppIcon name="moon" size-class="w-4 h-4" />
-              <span>黑色</span>
+              <span>深色</span>
             </button>
           </div>
         </section>

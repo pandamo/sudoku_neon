@@ -227,7 +227,7 @@ function handleRandomClick() {
               <div class="h-full rounded-full bg-light-primary transition-all duration-mode-switch" :style="{ width: `${heroInfo.progress}%` }" />
             </div>
           </div>
-          <p v-else class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
+          <p v-else class="font-body text-body-md text-light-on-surface-variant">
             {{ heroInfo.meta }}
           </p>
         </div>
@@ -251,12 +251,12 @@ function handleRandomClick() {
 
         <!-- Star Difficulty Tabs -->
         <div id="star-tablist" role="tablist" aria-label="难度星级" class="grid grid-cols-5 gap-xs p-xs rounded-full bg-light-surface-container border border-border-default">
-          <button v-for="star in 5" :key="star" role="tab" type="button" :data-star="star" :aria-selected="activeStar === star" :aria-label="`${star} 星难度`" class="py-xs rounded-full transition-colors duration-mode-switch ease-mode-switch inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" :class="activeStar === star
+          <button v-for="star in 5" :key="star" role="tab" type="button" :data-star="star" :aria-selected="activeStar === star" :aria-label="`${star} 星难度`" class="min-h-9 py-xs rounded-full transition-colors duration-mode-switch ease-mode-switch inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" :class="activeStar === star
             ? 'bg-light-primary text-light-on-primary shadow-sm'
             : 'text-light-on-surface-variant hover:text-light-on-surface'
             " @click="activeStar = star">
             <span class="font-label text-label-sm inline-flex items-center justify-center" aria-hidden="true">
-              <AppIcon v-for="s in star" :key="s" name="star" size-class="w-2 h-4 sm:w-2.5" />
+              <AppIcon v-for="s in star" :key="s" name="star" size-class="w-2.5 h-4 sm:w-3" />
             </span>
           </button>
         </div>
@@ -272,7 +272,7 @@ function handleRandomClick() {
             <span class="font-headline text-headline-md leading-none tabular-nums">
               {{ item.level }}
             </span>
-            <span class="font-mono text-[11px] leading-none font-bold tabular-nums mt-xs inline-flex items-center justify-center gap-0.5">
+            <span class="font-label text-[11px] leading-none font-semibold tabular-nums mt-xs inline-flex items-center justify-center gap-0.5">
               <AppIcon v-if="item.isDone" name="timer" size-class="w-3 h-3 shrink-0" />
               <span class="leading-none">{{ item.subText }}</span>
             </span>
