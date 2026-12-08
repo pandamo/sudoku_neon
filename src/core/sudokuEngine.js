@@ -1,6 +1,6 @@
 /**
  * Pure Sudoku engine: bitmask solver, uniqueness checker,
- * human-logic difficulty grader, and 1-5 star puzzle generator.
+ * human-logic difficulty grader, and 1-6 star puzzle generator.
  */
 
 const ALL_MASK = 0b1111111110; // bits 1..9
@@ -304,12 +304,13 @@ export function generateFullBoard(rng = Math.random) {
 
 /**
  * Human-logic difficulty grader.
- * Evaluates maximum technique level required (1..5):
+ * Evaluates maximum technique level required (1..6):
  *   1: Naked Single only
  *   2: Hidden Single
  *   3: Pointing/Claiming & Naked Pairs
  *   4: Hidden Pairs / Naked Triples / X-Wing
- *   5: Requires backtracking / advanced chains
+ *   5: Hidden Triples / XY-Wing / Swordfish
+ *   6: Requires forcing chains / backtracking
  */
 export function evaluateDifficulty(board) {
   const grid = board.map((r) => r.slice());
@@ -682,28 +683,196 @@ export function evaluateDifficulty(board) {
     }
     if (progressed) continue;
 
-    // Stuck: requires Level 5 (advanced chains / backtracking)
-    maxLevel = 5;
-    break;
+    // Level 5: Hidden Triples, XY-Wing & Swordfish
+    // Hidden Triples in units
+    for (const unit of UNITS) {
+      const digitMaskInUnit = new Int32Array(10);
+      for (let i = 0; i < unit.length; i++) {
+        const [r, c] = unit[i];
+        if (grid[r][c] !== 0) continue;
+        const m = cands[r][c];
+        for (let d = 1; d <= 9; d++) {
+          if (m & (1 << d)) digitMaskInUnit[d] |= 1 << i;
+        }
+      }
+      const candDigits = [];
+      for (let d = 1; d <= 9; d++) {
+        const cnt = popcount(digitMaskInUnit[d]);
+        if (cnt >= 2 && cnt <= 3) candDigits.push(d);
+      }
+      for (let a = 0; a < candDigits.length; a++) {
+        for (let b = a + 1; b < candDigits.length; b++) {
+          const abPos = digitMaskInUnit[candDigits[a]] | digitMaskInUnit[candDigits[b]];
+          if (popcount(abPos) > 3) continue;
+          for (let c = b + 1; c < candDigits.length; c++) {
+            const unionPos = abPos | digitMaskInUnit[candDigits[c]];
+            if (popcount(unionPos) === 3) {
+              const keepMask = (1 << candDigits[a]) | (1 << candDigits[b]) | (1 << candDigits[c]);
+              for (let i = 0; i < unit.length; i++) {
+                if ((unionPos & (1 << i)) === 0) continue;
+                const [r, col] = unit[i];
+                if ((cands[r][col] & ~keepMask) !== 0) {
+                  cands[r][col] &= keepMask;
+                  maxLevel = Math.max(maxLevel, 5);
+                  progressed = true;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // XY-Wing (bivalue pivot XZ/YZ wings eliminate Z from common peers)
+    const bivalues = [];
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (grid[r][c] === 0 && popcount(cands[r][c]) === 2) {
+          bivalues.push({ r, c, box: boxIndex(r, c), mask: cands[r][c] });
+        }
+      }
+    }
+    const seesCell = (a, b) =>
+      (a.r !== b.r || a.c !== b.c) && (a.r === b.r || a.c === b.c || a.box === b.box);
+
+    for (let p = 0; p < bivalues.length; p++) {
+      const pivot = bivalues[p];
+      const [x, y] = maskToDigits(pivot.mask);
+      const xBit = 1 << x;
+      const yBit = 1 << y;
+
+      const xWings = [];
+      const yWings = [];
+      for (let w = 0; w < bivalues.length; w++) {
+        if (w === p) continue;
+        const wing = bivalues[w];
+        if (!seesCell(pivot, wing)) continue;
+        if ((wing.mask & xBit) && !(wing.mask & yBit)) xWings.push(wing);
+        else if ((wing.mask & yBit) && !(wing.mask & xBit)) yWings.push(wing);
+      }
+
+      for (const wx of xWings) {
+        const zBit = wx.mask & ~xBit;
+        for (const wy of yWings) {
+          if ((wy.mask & ~yBit) !== zBit) continue;
+          // Eliminate zBit from any unsolved cell seeing both wx and wy
+          for (let r = 0; r < 9; r++) {
+            for (let c = 0; c < 9; c++) {
+              if (grid[r][c] !== 0 || !(cands[r][c] & zBit)) continue;
+              const target = { r, c, box: boxIndex(r, c) };
+              if (seesCell(target, wx) && seesCell(target, wy)) {
+                cands[r][c] &= ~zBit;
+                maxLevel = Math.max(maxLevel, 5);
+                progressed = true;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Swordfish across rows & columns
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << d;
+      const rowMasks = [];
+      for (let r = 0; r < 9; r++) {
+        let colMask = 0;
+        for (let c = 0; c < 9; c++) {
+          if (grid[r][c] === 0 && (cands[r][c] & bit)) colMask |= 1 << c;
+        }
+        const cnt = popcount(colMask);
+        if (cnt >= 2 && cnt <= 3) rowMasks.push({ r, colMask });
+      }
+      for (let i = 0; i < rowMasks.length; i++) {
+        for (let j = i + 1; j < rowMasks.length; j++) {
+          const ab = rowMasks[i].colMask | rowMasks[j].colMask;
+          if (popcount(ab) > 3) continue;
+          for (let k = j + 1; k < rowMasks.length; k++) {
+            const unionCols = ab | rowMasks[k].colMask;
+            if (popcount(unionCols) === 3) {
+              const r1 = rowMasks[i].r;
+              const r2 = rowMasks[j].r;
+              const r3 = rowMasks[k].r;
+              for (let r = 0; r < 9; r++) {
+                if (r === r1 || r === r2 || r === r3) continue;
+                for (let c = 0; c < 9; c++) {
+                  if ((unionCols & (1 << c)) && grid[r][c] === 0 && (cands[r][c] & bit)) {
+                    cands[r][c] &= ~bit;
+                    maxLevel = Math.max(maxLevel, 5);
+                    progressed = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const colMasks = [];
+      for (let c = 0; c < 9; c++) {
+        let rowMask = 0;
+        for (let r = 0; r < 9; r++) {
+          if (grid[r][c] === 0 && (cands[r][c] & bit)) rowMask |= 1 << r;
+        }
+        const cnt = popcount(rowMask);
+        if (cnt >= 2 && cnt <= 3) colMasks.push({ c, rowMask });
+      }
+      for (let i = 0; i < colMasks.length; i++) {
+        for (let j = i + 1; j < colMasks.length; j++) {
+          const ab = colMasks[i].rowMask | colMasks[j].rowMask;
+          if (popcount(ab) > 3) continue;
+          for (let k = j + 1; k < colMasks.length; k++) {
+            const unionRows = ab | colMasks[k].rowMask;
+            if (popcount(unionRows) === 3) {
+              const c1 = colMasks[i].c;
+              const c2 = colMasks[j].c;
+              const c3 = colMasks[k].c;
+              for (let c = 0; c < 9; c++) {
+                if (c === c1 || c === c2 || c === c3) continue;
+                for (let r = 0; r < 9; r++) {
+                  if ((unionRows & (1 << r)) && grid[r][c] === 0 && (cands[r][c] & bit)) {
+                    cands[r][c] &= ~bit;
+                    maxLevel = Math.max(maxLevel, 5);
+                    progressed = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if (progressed) continue;
+
+    // Stuck: requires Level 6 (forcing chains / backtracking)
+    maxLevel = 6;
+    return {
+      clueCount,
+      maxLevel,
+      steps,
+      unfilledAfterLogic: unfilled,
+    };
   }
 
   return {
     clueCount,
     maxLevel,
     steps,
+    unfilledAfterLogic: 0,
   };
 }
 
 const STAR_PROFILES = {
-  1: { minClues: 43, maxClues: 47, minTech: 1, maxTech: 2 },
-  2: { minClues: 36, maxClues: 40, minTech: 2, maxTech: 3 },
-  3: { minClues: 31, maxClues: 35, minTech: 2, maxTech: 4 },
-  4: { minClues: 27, maxClues: 30, minTech: 3, maxTech: 5 },
-  5: { minClues: 22, maxClues: 26, minTech: 4, maxTech: 5 },
+  1: { minClues: 43, maxClues: 47, minTech: 1, maxTech: 2, asymmetric: false, minStuckCells: 0 },
+  2: { minClues: 36, maxClues: 40, minTech: 2, maxTech: 3, asymmetric: false, minStuckCells: 0 },
+  3: { minClues: 31, maxClues: 35, minTech: 2, maxTech: 4, asymmetric: false, minStuckCells: 0 },
+  4: { minClues: 27, maxClues: 30, minTech: 3, maxTech: 6, asymmetric: false, minStuckCells: 0 },
+  5: { minClues: 22, maxClues: 26, minTech: 4, maxTech: 6, asymmetric: false, minStuckCells: 0 },
+  6: { minClues: 19, maxClues: 22, minTech: 6, maxTech: 6, asymmetric: true, minStuckCells: 44 },
 };
 
 /**
- * Generates a unique-solution Sudoku puzzle matching the target star tier (1..5).
+ * Generates a unique-solution Sudoku puzzle matching the target star tier (1..6).
  */
 export function generatePuzzleForStar(star, rng = Math.random) {
   const profile = STAR_PROFILES[star] || STAR_PROFILES[1];
@@ -713,44 +882,66 @@ export function generatePuzzleForStar(star, rng = Math.random) {
   let bestCandidate = null;
   let bestScore = Infinity;
 
-  const maxAttempts = star >= 4 ? 28 : 16;
+  const maxAttempts = star >= 6 ? 36 : star >= 4 ? 28 : 16;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const solution = generateFullBoard(rng);
     const puzzle = cloneBoard(solution);
     let clues = 81;
 
-    // 180-degree rotationally symmetric digging pairs
-    const pairs = [];
-    for (let r = 0; r <= 4; r++) {
-      const maxC = r === 4 ? 4 : 8;
-      for (let c = 0; c <= maxC; c++) {
-        if (r === 4 && c === 4) {
-          pairs.push([[4, 4]]);
-        } else {
-          pairs.push([
-            [r, c],
-            [8 - r, 8 - c],
-          ]);
+    if (profile.asymmetric) {
+      // Single-cell digging allows reaching sparse 18..21 clue grandmaster boards
+      const allCells = [];
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          allCells.push([r, c]);
         }
       }
-    }
-    const order = shuffleArray(pairs, rng);
-
-    for (const group of order) {
-      if (clues <= targetClues) break;
-      const backups = group.map(([r, c]) => puzzle[r][c]);
-      if (backups.some((v) => v === 0)) continue;
-
-      for (const [r, c] of group) {
+      const order = shuffleArray(allCells, rng);
+      for (const [r, c] of order) {
+        if (clues <= targetClues) break;
+        const backup = puzzle[r][c];
+        if (backup === 0) continue;
         puzzle[r][c] = 0;
+        if (countSolutions(puzzle, 2) === 1) {
+          clues -= 1;
+        } else {
+          puzzle[r][c] = backup;
+        }
       }
-      if (countSolutions(puzzle, 2) === 1) {
-        clues -= group.length;
-      } else {
-        group.forEach(([r, c], idx) => {
-          puzzle[r][c] = backups[idx];
-        });
+    } else {
+      // 180-degree rotationally symmetric digging pairs
+      const pairs = [];
+      for (let r = 0; r <= 4; r++) {
+        const maxC = r === 4 ? 4 : 8;
+        for (let c = 0; c <= maxC; c++) {
+          if (r === 4 && c === 4) {
+            pairs.push([[4, 4]]);
+          } else {
+            pairs.push([
+              [r, c],
+              [8 - r, 8 - c],
+            ]);
+          }
+        }
+      }
+      const order = shuffleArray(pairs, rng);
+
+      for (const group of order) {
+        if (clues <= targetClues) break;
+        const backups = group.map(([r, c]) => puzzle[r][c]);
+        if (backups.some((v) => v === 0)) continue;
+
+        for (const [r, c] of group) {
+          puzzle[r][c] = 0;
+        }
+        if (countSolutions(puzzle, 2) === 1) {
+          clues -= group.length;
+        } else {
+          group.forEach(([r, c], idx) => {
+            puzzle[r][c] = backups[idx];
+          });
+        }
       }
     }
 
@@ -767,7 +958,11 @@ export function generatePuzzleForStar(star, rng = Math.random) {
         : evalRes.maxLevel > profile.maxTech
           ? (evalRes.maxLevel - profile.maxTech) * 10
           : 0;
-    const score = cluePenalty + techPenalty;
+    const stuckPenalty =
+      profile.minStuckCells > 0 && evalRes.unfilledAfterLogic < profile.minStuckCells
+        ? Math.ceil((profile.minStuckCells - evalRes.unfilledAfterLogic) / 4)
+        : 0;
+    const score = cluePenalty + techPenalty + stuckPenalty;
 
     if (score < bestScore) {
       bestScore = score;
@@ -777,6 +972,7 @@ export function generatePuzzleForStar(star, rng = Math.random) {
         solution,
         clueCount: clues,
         maxLevel: evalRes.maxLevel,
+        unfilledAfterLogic: evalRes.unfilledAfterLogic,
       };
     }
 

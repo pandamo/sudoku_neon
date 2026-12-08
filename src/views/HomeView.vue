@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import AppIcon from '../components/AppIcon.vue';
+import { LEVELS_PER_STAR, MAX_STAR, TOTAL_FIXED_LEVELS } from '../core/constants.js';
 import { computeGameProgress, formatTime } from '../store/gameStore.js';
 
 const props = defineProps({
@@ -96,13 +97,13 @@ const randomStats = computed(() => props.store.state.randomStats[activeStar.valu
 
 const starSummaryList = computed(() => {
   const list = [];
-  for (let star = 1; star <= 5; star++) {
+  for (let star = 1; star <= MAX_STAR; star++) {
     const p = props.store.state.progress[star];
     const done = p ? p.completedLevels.length : 0;
     list.push({
       star,
       done,
-      pct: Math.round((done / 9) * 100),
+      pct: Math.round((done / LEVELS_PER_STAR) * 100),
       unlocked: p ? p.unlockedLevel > 0 || done > 0 : star === 1,
     });
   }
@@ -115,7 +116,7 @@ const totalCompletedLevels = computed(() =>
 
 const totalRandomCompleted = computed(() => {
   let sum = 0;
-  for (let star = 1; star <= 5; star++) {
+  for (let star = 1; star <= MAX_STAR; star++) {
     sum += props.store.state.randomStats[star]?.completed || 0;
   }
   return sum;
@@ -191,7 +192,7 @@ function handleRandomClick() {
         <p class="font-body text-body-md text-light-on-surface-variant">每日专注一刻</p>
       </div>
 
-      <button id="home-settings" type="button" aria-label="设置" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('open-settings')">
+      <button id="home-settings" type="button" aria-label="设置" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="emit('open-settings')">
         <AppIcon name="settings" size-class="w-5 h-5" />
       </button>
     </header>
@@ -223,17 +224,17 @@ function handleRandomClick() {
                 <span>{{ heroInfo.progress }}%</span>
               </span>
             </div>
-            <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-label="本局进度" :aria-valuenow="heroInfo.progress" aria-valuemin="0" aria-valuemax="100">
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden" aria-hidden="true">
               <div class="h-full rounded-full bg-light-primary transition-all duration-mode-switch" :style="{ width: `${heroInfo.progress}%` }" />
             </div>
           </div>
-          <p v-else class="font-body text-body-md text-light-on-surface-variant">
+          <p v-else class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
             {{ heroInfo.meta }}
           </p>
         </div>
 
         <footer class="flex items-center gap-sm">
-          <button id="btn-continue-game" type="button" class="flex-1 inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 active:scale-95 transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" @click="handleHeroAction">
+          <button id="btn-continue-game" type="button" class="flex-1 inline-flex items-center justify-center gap-xs px-xl py-sm rounded-full bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" @click="handleHeroAction">
             <AppIcon name="play" size-class="w-4 h-4" />
             <span class="font-label text-label-lg">{{ heroInfo.buttonText }}</span>
           </button>
@@ -250,20 +251,20 @@ function handleRandomClick() {
         </div>
 
         <!-- Star Difficulty Tabs -->
-        <div id="star-tablist" role="tablist" aria-label="难度星级" class="grid grid-cols-5 gap-xs p-xs rounded-full bg-light-surface-container border border-border-default">
-          <button v-for="star in 5" :key="star" role="tab" type="button" :data-star="star" :aria-selected="activeStar === star" :aria-label="`${star} 星难度`" class="min-h-9 py-xs rounded-full transition-colors duration-mode-switch ease-mode-switch inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" :class="activeStar === star
+        <div id="star-tablist" role="tablist" aria-label="难度星级" class="grid grid-cols-3 sm:grid-cols-6 gap-xs p-xs rounded-xl sm:rounded-full bg-light-surface-container border border-border-default">
+          <button v-for="star in MAX_STAR" :key="star" role="tab" type="button" :data-star="star" :aria-selected="activeStar === star" class="py-xs rounded-lg sm:rounded-full transition-colors duration-mode-switch ease-mode-switch inline-flex items-center justify-center" :class="activeStar === star
             ? 'bg-light-primary text-light-on-primary shadow-sm'
             : 'text-light-on-surface-variant hover:text-light-on-surface'
             " @click="activeStar = star">
-            <span class="font-label text-label-sm inline-flex items-center justify-center" aria-hidden="true">
-              <AppIcon v-for="s in star" :key="s" name="star" size-class="w-2.5 h-4 sm:w-3" />
+            <span class="font-label text-label-sm inline-flex items-center justify-center">
+              <AppIcon v-for="s in star" :key="s" name="star" size-class="w-2.5 sm:w-2 lg:w-2.5 h-4" />
             </span>
           </button>
         </div>
 
         <!-- 3x3 Level Grid -->
         <div id="level-grid" class="grid grid-cols-3 gap-sm lg:gap-md" role="list" aria-label="关卡列表">
-          <button v-for="item in levelItems" :key="item.level" type="button" role="listitem" :disabled="!item.isUnlocked" :aria-label="`第 ${item.level} 关，${item.subText}`" class="flex flex-col items-center justify-center py-sm lg:py-md rounded-md transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="item.isInProgress
+          <button v-for="item in levelItems" :key="item.level" type="button" role="listitem" :disabled="!item.isUnlocked" :aria-label="`第 ${item.level} 关，${item.subText}`" class="flex flex-col items-center justify-center py-sm lg:py-md rounded-md transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="item.isInProgress
             ? 'bg-light-primary-container border border-light-primary text-light-on-primary-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-primary'
             : item.isUnlocked
               ? 'bg-light-surface-container-low border border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-outline'
@@ -272,7 +273,7 @@ function handleRandomClick() {
             <span class="font-headline text-headline-md leading-none tabular-nums">
               {{ item.level }}
             </span>
-            <span class="font-label text-[11px] leading-none font-semibold tabular-nums mt-xs inline-flex items-center justify-center gap-0.5">
+            <span class="font-mono text-[11px] leading-none font-bold tabular-nums mt-xs inline-flex items-center justify-center gap-0.5">
               <AppIcon v-if="item.isDone" name="timer" size-class="w-3 h-3 shrink-0" />
               <span class="leading-none">{{ item.subText }}</span>
             </span>
@@ -280,7 +281,7 @@ function handleRandomClick() {
         </div>
 
         <!-- Random Level Button -->
-        <button id="btn-random-level" type="button" :disabled="!isRandomUnlocked || generatingRandom" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full border transition duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="isRandomUnlocked && !generatingRandom
+        <button id="btn-random-level" type="button" :disabled="!isRandomUnlocked || generatingRandom" class="w-full inline-flex items-center justify-center gap-xs py-sm px-lg rounded-full border transition-transform duration-tap-feedback ease-tap-feedback focus-visible:outline-none" :class="isRandomUnlocked && !generatingRandom
           ? 'bg-light-surface-container-low border-border-default text-light-on-surface hover:bg-light-surface-container active:scale-95 focus-visible:ring-2 focus-visible:ring-light-outline'
           : 'bg-light-surface-container-lowest border-dashed border-light-outline-variant text-light-on-surface-variant opacity-70 cursor-not-allowed'
           " @click="handleRandomClick">
@@ -309,7 +310,7 @@ function handleRandomClick() {
         <div class="flex items-center justify-between gap-sm">
           <h2 class="font-title text-title-md text-light-on-surface">通关总览</h2>
           <span class="font-mono text-mono-xs text-light-on-surface-variant tabular-nums">
-            {{ totalCompletedLevels }} / 45 关
+            {{ totalCompletedLevels }} / {{ TOTAL_FIXED_LEVELS }} 关
             <template v-if="totalRandomCompleted > 0"> · 随机 {{ totalRandomCompleted }} 局</template>
           </span>
         </div>
@@ -319,13 +320,11 @@ function handleRandomClick() {
             v-for="item in starSummaryList"
             :key="`summary-star-${item.star}`"
             type="button"
-            :aria-label="`${item.star} 星：已完成 ${item.done} / 9 关`"
-            :aria-pressed="activeStar === item.star"
             class="w-full flex items-center gap-sm py-1 px-xs rounded-sm transition-colors duration-tap-feedback text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline"
             :class="activeStar === item.star ? 'bg-light-surface-container-low' : 'hover:bg-light-surface-container-low/60'"
             @click="activeStar = item.star"
           >
-            <span class="w-16 inline-flex items-center gap-0.5 text-light-on-surface-variant shrink-0">
+            <span class="w-[74px] inline-flex items-center gap-0.5 text-light-on-surface-variant shrink-0">
               <AppIcon v-for="s in item.star" :key="s" name="star" size-class="w-2.5 h-2.5" />
             </span>
             <span class="flex-1 h-1.5 rounded-full bg-light-surface-container overflow-hidden">
@@ -356,7 +355,7 @@ function handleRandomClick() {
             </div>
           </div>
 
-          <button id="btn-logout" type="button" class="inline-flex items-center gap-1 px-md py-xs rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition duration-tap-feedback shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.logout()">
+          <button id="btn-logout" type="button" class="inline-flex items-center gap-1 px-md py-xs rounded-full bg-light-surface-container-low border border-border-default text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface active:scale-95 transition-transform duration-tap-feedback shrink-0" @click="authStore.logout()">
             <AppIcon name="logout" size-class="w-3.5 h-3.5" />
             <span class="font-label text-label-sm">退出</span>
           </button>
@@ -374,12 +373,12 @@ function handleRandomClick() {
           </div>
 
           <div class="grid grid-cols-2 gap-sm">
-            <button id="btn-login-google" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGoogle()">
+            <button id="btn-login-google" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback" @click="authStore.loginWithGoogle()">
               <AppIcon name="google" size-class="w-4 h-4 shrink-0" />
               <span class="font-label text-label-md truncate">Google 登录</span>
             </button>
 
-            <button id="btn-login-github" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition duration-tap-feedback focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" @click="authStore.loginWithGithub()">
+            <button id="btn-login-github" type="button" class="inline-flex items-center justify-center gap-xs py-sm px-md rounded-full bg-light-surface-container-lowest border border-border-default shadow-sm text-light-on-surface hover:bg-light-surface-container-low active:scale-95 transition-transform duration-tap-feedback" @click="authStore.loginWithGithub()">
               <AppIcon name="github" size-class="w-4 h-4 shrink-0" />
               <span class="font-label text-label-md truncate">GitHub 登录</span>
             </button>

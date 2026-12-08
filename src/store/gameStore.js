@@ -1,4 +1,5 @@
 import { reactive, ref } from 'vue';
+import { LEVELS_PER_STAR, MAX_STAR } from '../core/constants.js';
 import { getFixedLevel } from '../core/levelsData.js';
 import { cloneBoard, generatePuzzleForStar } from '../core/sudokuEngine.js';
 
@@ -110,25 +111,24 @@ export function createEmptyNotes() {
 }
 
 export function createDefaultState() {
+  const progress = {};
+  const randomStats = {};
+  for (let s = 1; s <= MAX_STAR; s++) {
+    progress[s] = {
+      completedLevels: [],
+      unlockedLevel: s === 1 ? 1 : 0,
+      bestTimes: {},
+      randomUnlocked: false,
+    };
+    randomStats[s] = { completed: 0, bestTime: null };
+  }
   return {
     settings: {
       hueRotate: 0,
       theme: 'light',
     },
-    progress: {
-      1: { completedLevels: [], unlockedLevel: 1, bestTimes: {}, randomUnlocked: false },
-      2: { completedLevels: [], unlockedLevel: 0, bestTimes: {}, randomUnlocked: false },
-      3: { completedLevels: [], unlockedLevel: 0, bestTimes: {}, randomUnlocked: false },
-      4: { completedLevels: [], unlockedLevel: 0, bestTimes: {}, randomUnlocked: false },
-      5: { completedLevels: [], unlockedLevel: 0, bestTimes: {}, randomUnlocked: false },
-    },
-    randomStats: {
-      1: { completed: 0, bestTime: null },
-      2: { completed: 0, bestTime: null },
-      3: { completed: 0, bestTime: null },
-      4: { completed: 0, bestTime: null },
-      5: { completed: 0, bestTime: null },
-    },
+    progress,
+    randomStats,
     activeGame: null,
     updatedAt: 0,
   };
@@ -159,16 +159,16 @@ export function mergeLoadedState(raw) {
   }
 
   if (raw.progress && typeof raw.progress === 'object') {
-    for (let s = 1; s <= 5; s++) {
+    for (let s = 1; s <= MAX_STAR; s++) {
       const src = raw.progress[s];
       if (!src || typeof src !== 'object') continue;
       base.progress[s] = {
         completedLevels: Array.isArray(src.completedLevels)
-          ? [...new Set(src.completedLevels.filter((n) => n >= 1 && n <= 9))].sort((a, b) => a - b)
+          ? [...new Set(src.completedLevels.filter((n) => n >= 1 && n <= LEVELS_PER_STAR))].sort((a, b) => a - b)
           : [],
         unlockedLevel:
           typeof src.unlockedLevel === 'number'
-            ? Math.max(s === 1 ? 1 : 0, Math.min(9, src.unlockedLevel))
+            ? Math.max(s === 1 ? 1 : 0, Math.min(LEVELS_PER_STAR, src.unlockedLevel))
             : s === 1
               ? 1
               : 0,
@@ -178,8 +178,18 @@ export function mergeLoadedState(raw) {
     }
   }
 
+  // Upgrade compatibility: auto-unlock next star's level 1 if previous star is already 9/9 completed
+  for (let s = 1; s < MAX_STAR; s++) {
+    if (
+      base.progress[s].completedLevels.length >= LEVELS_PER_STAR &&
+      base.progress[s + 1].unlockedLevel < 1
+    ) {
+      base.progress[s + 1].unlockedLevel = 1;
+    }
+  }
+
   if (raw.randomStats && typeof raw.randomStats === 'object') {
-    for (let s = 1; s <= 5; s++) {
+    for (let s = 1; s <= MAX_STAR; s++) {
       const src = raw.randomStats[s];
       if (!src || typeof src !== 'object') continue;
       base.randomStats[s] = {
@@ -462,16 +472,16 @@ export function createGameStore(customStorage = null) {
         isNewBest = true;
       }
 
-      if (game.level < 9 && p.unlockedLevel < game.level + 1) {
+      if (game.level < LEVELS_PER_STAR && p.unlockedLevel < game.level + 1) {
         p.unlockedLevel = game.level + 1;
       }
 
-      if (p.completedLevels.length >= 9) {
+      if (p.completedLevels.length >= LEVELS_PER_STAR) {
         if (!p.randomUnlocked) {
           p.randomUnlocked = true;
           unlockedRandom = true;
         }
-        if (game.star < 5 && state.progress[game.star + 1].unlockedLevel < 1) {
+        if (game.star < MAX_STAR && state.progress[game.star + 1].unlockedLevel < 1) {
           state.progress[game.star + 1].unlockedLevel = 1;
           unlockedNextStar = game.star + 1;
         }
@@ -493,7 +503,7 @@ export function createGameStore(customStorage = null) {
   }
 
   function getNextRecommendedLevel() {
-    for (let s = 1; s <= 5; s++) {
+    for (let s = 1; s <= MAX_STAR; s++) {
       const p = state.progress[s];
       if (p.unlockedLevel > 0) {
         for (let l = 1; l <= p.unlockedLevel; l++) {
@@ -503,8 +513,8 @@ export function createGameStore(customStorage = null) {
         }
       }
     }
-    // If all 45 levels are completed, recommend 5-star level 9
-    return { star: 5, level: 9 };
+    // If all fixed levels are completed, recommend max-star level 9
+    return { star: MAX_STAR, level: LEVELS_PER_STAR };
   }
 
   function getDefaultSelectedStar() {
@@ -522,7 +532,7 @@ export function createGameStore(customStorage = null) {
   function hasAnyLocalData() {
     if (state.activeGame) return true;
     if (state.updatedAt > 0) return true;
-    for (let s = 1; s <= 5; s++) {
+    for (let s = 1; s <= MAX_STAR; s++) {
       if (state.progress[s].completedLevels.length > 0) return true;
       if (state.randomStats[s].completed > 0) return true;
     }

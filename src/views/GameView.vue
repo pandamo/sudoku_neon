@@ -12,6 +12,7 @@ import {
   isBoardSolved,
   solveBoard,
 } from '../core/sudokuEngine.js';
+import { LEVELS_PER_STAR, MAX_STAR } from '../core/constants.js';
 import { formatTime } from '../store/gameStore.js';
 import { authStore } from '../store/authStore.js';
 
@@ -368,9 +369,9 @@ async function handleVictoryNext() {
     let started = null;
     if (meta.mode === 'random') {
       started = await props.store.startRandomLevel(meta.star);
-    } else if (meta.level < 9) {
+    } else if (meta.level < LEVELS_PER_STAR) {
       started = props.store.startFixedLevel(meta.star, meta.level + 1);
-    } else if (meta.star < 5) {
+    } else if (meta.star < MAX_STAR) {
       started = props.store.startFixedLevel(meta.star + 1, 1);
     } else {
       started = await props.store.startRandomLevel(meta.star);

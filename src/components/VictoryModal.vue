@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
+import { LEVELS_PER_STAR, MAX_STAR } from '../core/constants.js';
 import { formatTime } from '../store/gameStore.js';
 
 const props = defineProps({
@@ -114,9 +115,9 @@ watch(
               ? `正在生成${star}星随机关...`
               : mode === 'random'
                 ? `再来一局（${star}星随机关）`
-                : level < 9
+                : level < LEVELS_PER_STAR
                   ? '下一关'
-                  : star < 5
+                  : star < MAX_STAR
                     ? `进入 ${star + 1}星 第1关`
                     : `挑战 ${star}星随机关`
           }}
